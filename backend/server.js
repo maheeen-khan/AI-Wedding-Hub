@@ -11,6 +11,7 @@ import bookingRoutes from "./Routes/VendorbookingRoutes.mjs";
 import clientBookingRoutes from "./Routes/ClientBookingRoutes.mjs";
 import path from "path";
 import { fileURLToPath } from "url";
+import guestRoutes from './Routes/guestRoutes.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,6 +36,7 @@ app.use('/api/events', eventRoutes);
 // will intercept requests like '/api/vendors/dashboard/stats' first.
 app.use("/api/vendors/dashboard", bookingRoutes);
 app.use('/api/vendors', vendorRoutes);
+app.use('/api/guests', guestRoutes);
 
 app.use("/api/bookings", clientBookingRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
