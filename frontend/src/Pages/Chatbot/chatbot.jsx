@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import Navbar from '../clientPages/clientComponents/Navbar'
+import { API } from "../../api/ChatbotApi";
 import "./chatbot.css";
 
-// Change the port to whatever your backend runs on
-const API = "http://localhost:5000/api";
+
+
 
 const GREETING = {
   role: "assistant",
@@ -39,7 +41,7 @@ export default function Chatbot() {
   const [chatId, setChatId] = useState(() => crypto.randomUUID());
   const [messages, setMessages] = useState([GREETING]);
   const [chats, setChats] = useState([]);
-  const bottomRef = useRef(null);
+  const messagesRef = useRef(null);
 
   // load sidebar chats
   const loadChats = async () => {
@@ -56,9 +58,10 @@ export default function Chatbot() {
     loadChats();
   }, []);
 
-  // scroll to newest message
+  // scroll only the chat box (not the whole page) to the newest message
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = messagesRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
   const handleNewChat = () => {
@@ -111,22 +114,9 @@ export default function Chatbot() {
   return (
     <div className="zoya-page">
       {/* Top Nav */}
-      <header className="zoya-navbar">
-        <div className="zoya-logo">WeddingWala</div>
-        <nav className="zoya-nav-links">
-          <a href="#venues">Venues</a>
-          <a href="#vendors">Vendors</a>
-          <a href="#inspiration">Inspiration</a>
-          <a href="#planner">Planner</a>
-        </nav>
-        <div className="zoya-user">
-          <div className="zoya-user-text">
-            <span className="zoya-user-names">Zain &amp; Aisha</span>
-            <span className="zoya-user-sub">WEDDING: DEC 2024</span>
-          </div>
-          <div className="zoya-avatar" />
-        </div>
-      </header>
+      <div className="zoya-navbar">
+        <Navbar/>
+      </div>
 
       {/* Main content */}
       <main className="zoya-main">
@@ -141,7 +131,11 @@ export default function Chatbot() {
             </button>
             <p className="zoya-sidebar-label">PREVIOUS CHATS</p>
             <ul className="zoya-chat-list">
-              {chats.length === 0 && <li className="zoya-chat-item"><p className="zoya-chat-time">No chats yet</p></li>}
+              {chats.length === 0 && (
+                <li className="zoya-chat-item">
+                  <p className="zoya-chat-time">No chats yet</p>
+                </li>
+              )}
               {chats.map((c) => (
                 <li
                   key={c.chat_id}
@@ -174,7 +168,7 @@ export default function Chatbot() {
               </div>
             </div>
 
-            <div className="zoya-messages">
+            <div className="zoya-messages" ref={messagesRef}>
               {messages.map((m, i) => (
                 <React.Fragment key={i}>
                   <div
@@ -229,8 +223,6 @@ export default function Chatbot() {
                   </button>
                 ))}
               </div>
-
-              <div ref={bottomRef} />
             </div>
 
             <div className="zoya-input-bar">
@@ -243,7 +235,12 @@ export default function Chatbot() {
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
               />
-              <button className="zoya-send-btn" onClick={() => handleSend()} aria-label="Send" disabled={loading}>
+              <button
+                className="zoya-send-btn"
+                onClick={() => handleSend()}
+                aria-label="Send"
+                disabled={loading}
+              >
                 ➤
               </button>
             </div>
@@ -252,14 +249,14 @@ export default function Chatbot() {
       </main>
 
       {/* Footer */}
-      <footer className="zoya-footer">
+      {/* <footer className="zoya-footer">
         <p>WeddingWala &copy; 2024 WeddingWala. Elegance in every tradition.</p>
         <div className="zoya-footer-links">
           <a href="#privacy">Privacy Policy</a>
           <a href="#terms">Terms of Service</a>
           <a href="#contact">Contact Us</a>
         </div>
-      </footer>
+      </footer> */}
     </div>
   );
 }

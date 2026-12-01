@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 40px;
+  padding:  40px;
   background: #fff;
   border-bottom: 1px solid #eee0d8;
 }
@@ -425,6 +425,40 @@
 .zoya-text table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; display: block; overflow-x: auto; }
 .zoya-text th, .zoya-text td { border: 1px solid #e6d9d0; padding: 6px 10px; text-align: left; white-space: nowrap; }
 .zoya-text th { background: rgba(0, 0, 0, 0.04); }
+
+/* give the panel a fixed height so the page doesn't grow with the chat */
+.zoya-panel {
+  height: calc(100vh - 280px);
+  min-height: 460px;
+  max-height: 760px;
+}
+
+.zoya-chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;        /* required, or the flex child won't shrink and scroll */
+}
+
+.zoya-chat-header,
+.zoya-input-bar {
+  flex-shrink: 0;       /* header and input stay in place */
+}
+
+/* only this area scrolls */
+.zoya-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;  /* stops the page scrolling when you reach the end */
+}
+
+/* sidebar scrolls on its own if there are many chats */
+.zoya-sidebar {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
