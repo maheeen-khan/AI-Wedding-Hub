@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import "./chatbot.css";
 
 // Change the port to whatever your backend runs on
@@ -181,7 +183,9 @@ export default function Chatbot() {
                     }`}
                   >
                     {m.role === "assistant" && <div className="zoya-bot-icon small">✦</div>}
-                    <p>{m.content}</p>
+                    <div className="zoya-text">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    </div>
                   </div>
 
                   {m.vendors?.length > 0 && (

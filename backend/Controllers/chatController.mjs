@@ -158,7 +158,11 @@ How to work:
 4. For henna, first ask who will get henna (only the bride, or sisters/others too) and how many people, then pass that number as "people".
 5. Recommend ONLY vendors returned by the tool. Never invent vendors or prices.
 6. If nothing matches, say so and suggest raising the budget or widening the area.
-7. Keep replies short and friendly. Ask one question at a time.`;
+7. Keep replies short and friendly. Ask one question at a time.
+8. Keep replies under 4 short lines. Vendor cards are shown automatically, so never repeat vendor details, prices or tables in your text.
+9. Use plain text. No tables, no bold, no markdown symbols.
+10. For a budget summary, use one simple line per item, like: "Venue: PKR 100,000" and end with "Remaining: PKR 200,000".
+11. End with one short question about the next step.`;
 
     const convo = [{ role: "system", content: system }, ...history];
     const foundVendors = [];

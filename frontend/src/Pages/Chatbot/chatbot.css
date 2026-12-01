@@ -415,6 +415,17 @@
   text-decoration: none;
 }
 
+.zoya-text p { margin: 0 0 8px; line-height: 1.5; }
+.zoya-text p:last-child { margin-bottom: 0; }
+.zoya-text ul, .zoya-text ol { margin: 6px 0; padding-left: 20px; }
+.zoya-text li { margin-bottom: 4px; }
+.zoya-text strong { font-weight: 600; }
+
+/* tables scroll sideways instead of breaking the bubble */
+.zoya-text table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; display: block; overflow-x: auto; }
+.zoya-text th, .zoya-text td { border: 1px solid #e6d9d0; padding: 6px 10px; text-align: left; white-space: nowrap; }
+.zoya-text th { background: rgba(0, 0, 0, 0.04); }
+
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
   .zoya-panel {
