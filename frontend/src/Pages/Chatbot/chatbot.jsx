@@ -1,36 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./chatbot.css";
-import { vendorsByType } from "../Vendor_Profile_Page/data";
 
-const previousChats = [
-  {
-    id: 1,
-    title: "Vendor suggestions for...",
-    time: "Today, 2:39 PM",
-  },
-  {
-    id: 2,
-    title: "Nikkah Stage Decor Ideas",
-    time: "Yesterday, 10:15 AM",
-  },
-  {
-    id: 3,
-    title: "Guest List AI Optimization",
-    time: "Oct 12, 2024",
-  },
-  {
-    id: 4,
-    title: "Mehndi Outfit Coordination",
-    time: "Oct 10, 2024",
-  },
-];
+// Change the port to whatever your backend runs on
+const API = "http://localhost:5000/api";
 
-const allVendors = Object.values(vendorsByType).flatMap((byId) =>
-  Object.values(byId)
-);
-
-const vendorSuggestions = allVendors.slice(0, 2);
+const GREETING = {
+  role: "assistant",
+  content:
+    "Assalam o Alaikum! I am Zoya, your personal wedding assistant. How can I help you plan your dream wedding today?",
+};
 
 const quickActions = [
   "Suggest vendors",
@@ -39,12 +18,92 @@ const quickActions = [
   "Help with invitations",
 ];
 
+// If your login uses a token in localStorage, it is sent automatically.
+// If you use cookies instead, "credentials: include" handles it.
+const authHeaders = () => {
+  const token = localStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
+const formatTime = (t) =>
+  new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
 export default function Chatbot() {
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [chatId, setChatId] = useState(() => crypto.randomUUID());
+  const [messages, setMessages] = useState([GREETING]);
+  const [chats, setChats] = useState([]);
+  const bottomRef = useRef(null);
 
-  const handleSend = () => {
-    if (!message.trim()) return;
+  // load sidebar chats
+  const loadChats = async () => {
+    try {
+      const res = await fetch(`${API}/chats`, { headers: authHeaders(), credentials: "include" });
+      const data = await res.json();
+      setChats(Array.isArray(data) ? data : []);
+    } catch {
+      setChats([]);
+    }
+  };
+
+  useEffect(() => {
+    loadChats();
+  }, []);
+
+  // scroll to newest message
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  const handleNewChat = () => {
+    setChatId(crypto.randomUUID());
+    setMessages([GREETING]);
     setMessage("");
+  };
+
+  const openChat = async (id) => {
+    if (loading) return;
+    try {
+      const res = await fetch(`${API}/chats/${id}`, { headers: authHeaders(), credentials: "include" });
+      const rows = await res.json();
+      setChatId(id);
+      setMessages([GREETING, ...rows.map((r) => ({ role: r.role, content: r.content, vendors: r.vendors || [] }))]);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handleSend = async (text = message) => {
+    if (typeof text !== "string" || !text.trim() || loading) return;
+
+    const next = [...messages, { role: "user", content: text }];
+    setMessages(next);
+    setMessage("");
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API}/chat`, {
+        method: "POST",
+        headers: authHeaders(),
+        credentials: "include",
+        body: JSON.stringify({
+          chat_id: chatId,
+          // send only role + content (vendors are UI-only)
+          messages: next.map(({ role, content }) => ({ role, content })),
+        }),
+      });
+      const data = await res.json();
+      setMessages([...next, { role: "assistant", content: data.reply, vendors: data.vendors || [] }]);
+      loadChats(); // refresh sidebar so the new chat appears
+    } catch {
+      setMessages([...next, { role: "assistant", content: "Connection problem, please try again." }]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -75,13 +134,23 @@ export default function Chatbot() {
         <div className="zoya-panel">
           {/* Sidebar */}
           <aside className="zoya-sidebar">
-            <button className="zoya-new-chat">+ New Chat</button>
+            <button className="zoya-new-chat" onClick={handleNewChat}>
+              + New Chat
+            </button>
             <p className="zoya-sidebar-label">PREVIOUS CHATS</p>
             <ul className="zoya-chat-list">
-              {previousChats.map((chat) => (
-                <li key={chat.id} className="zoya-chat-item">
-                  <p className="zoya-chat-title">{chat.title}</p>
-                  <p className="zoya-chat-time">{chat.time}</p>
+              {chats.length === 0 && <li className="zoya-chat-item"><p className="zoya-chat-time">No chats yet</p></li>}
+              {chats.map((c) => (
+                <li
+                  key={c.chat_id}
+                  className="zoya-chat-item"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => openChat(c.chat_id)}
+                >
+                  <p className="zoya-chat-title">
+                    {c.title ? (c.title.length > 28 ? c.title.slice(0, 28) + "..." : c.title) : "New chat"}
+                  </p>
+                  <p className="zoya-chat-time">{formatTime(c.last_time)}</p>
                 </li>
               ))}
             </ul>
@@ -104,65 +173,60 @@ export default function Chatbot() {
             </div>
 
             <div className="zoya-messages">
-              <div className="zoya-message zoya-message-bot">
-                <div className="zoya-bot-icon small">✦</div>
-                <p>
-                  Assalam o Alaikum! I am Zoya, your personal wedding assistant.
-                  How can I help you plan your dream wedding today?
-                </p>
-              </div>
-
-              <div className="zoya-message zoya-message-user">
-                <p>Can you suggest some caterers within PKR 500,000?</p>
-              </div>
-
-              <div className="zoya-message zoya-message-bot">
-                <div className="zoya-bot-icon small">✦</div>
-                <p>
-                  Certainly! I've found a few highly-rated caterers that fit
-                  perfectly within your budget. These options specialize in
-                  traditional Pakistani cuisine with premium presentation:
-                </p>
-              </div>
-
-              <div className="zoya-vendor-cards">
-                {vendorSuggestions.map((vendor) => (
-                  <div className="zoya-vendor-card" key={vendor.id}>
-                    <div
-                      className="zoya-vendor-image"
-                      style={{
-                        backgroundImage: vendor.images?.[0]
-                          ? `url(${vendor.images[0]})`
-                          : undefined,
-                      }}
-                    >
-                      {vendor.tags?.[0] && (
-                        <span className="zoya-vendor-tag">{vendor.tags[0]}</span>
-                      )}
-                    </div>
-                    <div className="zoya-vendor-info">
-                      <p className="zoya-vendor-name">{vendor.name}</p>
-                      <p className="zoya-vendor-price">
-                        {vendor.booking?.priceValue || vendor.pricing?.range}
-                      </p>
-                      <Link
-                        to={`/Vendor_Profile_Page/${vendor.type}/${vendor.id}`}
-                        className="zoya-view-profile"
-                      >
-                        View Profile
-                      </Link>
-                    </div>
+              {messages.map((m, i) => (
+                <React.Fragment key={i}>
+                  <div
+                    className={`zoya-message ${
+                      m.role === "user" ? "zoya-message-user" : "zoya-message-bot"
+                    }`}
+                  >
+                    {m.role === "assistant" && <div className="zoya-bot-icon small">✦</div>}
+                    <p>{m.content}</p>
                   </div>
-                ))}
-              </div>
+
+                  {m.vendors?.length > 0 && (
+                    <div className="zoya-vendor-cards">
+                      {m.vendors.map((v) => (
+                        <div className="zoya-vendor-card" key={v.id}>
+                          <div
+                            className="zoya-vendor-image"
+                            style={{ backgroundImage: v.image ? `url(${v.image})` : undefined }}
+                          >
+                            <span className="zoya-vendor-tag">{v.category}</span>
+                          </div>
+                          <div className="zoya-vendor-info">
+                            <p className="zoya-vendor-name">{v.name}</p>
+                            <p className="zoya-vendor-price">{v.price_label}</p>
+                            <Link
+                              to={`/Vendor_Profile_Page/${v.category}/${v.id}`}
+                              className="zoya-view-profile"
+                            >
+                              View Profile
+                            </Link>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+
+              {loading && (
+                <div className="zoya-message zoya-message-bot">
+                  <div className="zoya-bot-icon small">✦</div>
+                  <p>Zoya is typing…</p>
+                </div>
+              )}
 
               <div className="zoya-quick-actions">
                 {quickActions.map((action) => (
-                  <button key={action} className="zoya-quick-btn">
+                  <button key={action} className="zoya-quick-btn" onClick={() => handleSend(action)}>
                     {action}
                   </button>
                 ))}
               </div>
+
+              <div ref={bottomRef} />
             </div>
 
             <div className="zoya-input-bar">
@@ -171,10 +235,11 @@ export default function Chatbot() {
                 type="text"
                 placeholder="Ask Zoya anything about your wedding..."
                 value={message}
+                maxLength={1000}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
               />
-              <button className="zoya-send-btn" onClick={handleSend} aria-label="Send">
+              <button className="zoya-send-btn" onClick={() => handleSend()} aria-label="Send" disabled={loading}>
                 ➤
               </button>
             </div>

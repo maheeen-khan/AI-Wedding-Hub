@@ -9,6 +9,7 @@ import eventRoutes from './Routes/events.mjs';
 import vendorRoutes from './Routes/vendorRoutes.mjs';
 import bookingRoutes from "./Routes/VendorbookingRoutes.mjs";
 import clientBookingRoutes from "./Routes/ClientBookingRoutes.mjs";
+import chatRoutes from "./Routes/ChatRoute.mjs";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -38,7 +39,7 @@ app.use('/api/vendors', vendorRoutes);
 
 app.use("/api/bookings", clientBookingRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
+app.use("/api", chatRoutes);
 app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use((err, req, res, next) => {
   console.error(err.stack);
