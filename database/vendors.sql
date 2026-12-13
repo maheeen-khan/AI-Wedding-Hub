@@ -206,3 +206,27 @@ ADD COLUMN capacity VARCHAR(50) AFTER location;
 UPDATE vendors SET capacity = '300-1000' WHERE id = 1;
 UPDATE vendors SET capacity = '300-1000' WHERE id = 2;
 UPDATE vendors SET capacity = '400-800'  WHERE id = 3;
+
+ALTER TABLE vendors
+  MODIFY category ENUM('venue','catering','photography','decor','makeup','car-rental','henna') NOT NULL,
+  ADD COLUMN price_unit ENUM('per_head','per_day','per_event') DEFAULT 'per_event';
+
+UPDATE vendors SET price_unit='per_head' WHERE category IN ('venue','catering','henna');
+UPDATE vendors SET price_unit='per_day'  WHERE category IN ('photography','car-rental');
+UPDATE vendors SET price_unit='per_event' WHERE category IN ('decor','makeup');
+
+CREATE TABLE chat_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  chat_id VARCHAR(36) NOT NULL,
+  role ENUM('user','assistant') NOT NULL,
+  content TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+ALTER TABLE chat_messages ADD COLUMN vendors JSON NULL;
+SELECT id, name, category, price_unit, price_min FROM vendors WHERE category = 'venue';
+ALTER TABLE vendors MODIFY user_id INT NULL;
+DELETE FROM vendors;
+ALTER TABLE vendors AUTO_INCREMENT = 1;
+ALTER TABLE vendors ADD COLUMN capacity VARCHAR(50) AFTER location;
