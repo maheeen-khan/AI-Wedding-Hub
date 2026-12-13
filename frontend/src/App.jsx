@@ -5,7 +5,7 @@ import LandingPage from './Pages/clientPages/LandingPage/LandingPage'
 import Login_Page from './Pages/Login_SignUp/Login_Page/Login_Page'
 import SignUp_Page from './Pages/Login_SignUp/SignUp_Page/Signup_Page'
 import VenuePage from './Pages/clientPages/VenuePage/VenuePage.jsx';
-import Layout from './Pages/Admin/Admin_Layout/Admin_Layout.jsx'
+import Admin_Layout from './Pages/Admin/Admin_Layout/Admin_Layout.jsx'
 import Admin_Dashboard from './Pages/Admin/Admin_Dashboard/Admin_Dashboard.jsx'
 import Manage_Vendors from './Pages/Admin/Manage_Vendors/Manage_Vendors.jsx'
 import Manage_Users from './Pages/Admin/Manage_Users/Manage_Users.jsx'
@@ -23,6 +23,10 @@ import BookingConfirmation from './Pages/SubPages/BookingConfirmationPage/Bookin
 import VendorProfileRouter from './Pages/Vendor_Profile_Page/VendorProfileRouter.jsx';
 import Services1 from './Pages/clientPages/clientComponents/Services1.jsx';
 import Invitation from './Pages/Invitation/Invitation.jsx';
+import ContactUs from './Pages/clientPages/ContactUsPage/ContactUs.jsx';
+import VendorDashboard from './Pages/Vendor_Dashboard/VendorDashboard/VendorDashboard.jsx';
+import RegisterBusiness from './Pages/Vendor_Dashboard/Register_Business/Register_Business.jsx';
+import AllRequests from "./Pages/Vendor_Dashboard/All_Request_Page/AllRequest.jsx";
 
 function App() {
   const [count, setCount] = useState(0)
@@ -31,19 +35,19 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
-          {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
+          
           <Route path="/login" element={<Login_Page />} />
           <Route path="/sign-up" element={<SignUp_Page />} />
           <Route path='/setup-profile' element={<SetupProfilePage />} />
           <Route path='/' element={<LandingPage />} />
-          <Route path='/admin' element={<Admin_Dashboard />} />
+          
           <Route path='/Vendor_Profile_Page/:type/:id' element={<VendorProfileRouter />} />
           <Route path='/vendors' element={<Services1 />} />
           <Route path="/Chatbot" element={<Chatbot />} />
           <Route path="/Invitation" element={<Invitation />} />
 
 
-         
+          <Route path='/contact-us' element={<BasePage mainheading={'Contact Us'} subhead={'We would love to hear from you! Please fill out the form below and we will get back to you as soon as possible.'}  recommendation='False'><ContactUs/></BasePage>} />
 
 
           <Route path='/venue' element={<BasePage mainheading={'Wedding Venues in Karachi'} subhead={'Showing venues matching your budget and guest count.'}><VenuePage /></BasePage>} />
@@ -60,7 +64,16 @@ function App() {
 
         <Route path='/base' element={<BasePage/>}/>
 
-        <Route path='/booking-confirmation' element={<BookingConfirmation/>}/>
+        <Route path='/booking-confirmation' element={<BookingConfirmation/>}/>t
+        <Route path='/vendor_dashboard' element={<VendorDashboard/>}/>
+        <Route path="/vendor-requests" element={<AllRequests />} />
+        <Route path='/register-business' element={<RegisterBusiness />} />
+          <Route path='/admin' element={<Admin_Layout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path='dashboard' element={<Admin_Dashboard />} />
+          <Route path='vendors' element={<Manage_Vendors />} />
+          <Route path='users' element={<Manage_Users />} />
+        </Route>
 
       </Routes>
     </BrowserRouter>
@@ -70,3 +83,7 @@ function App() {
 }
 
 export default App;
+
+
+
+

@@ -4,7 +4,9 @@ import Services1 from '../clientComponents/Services1'
 import PopularDeals1 from '../clientComponents/PopularDeals1'
 import "./LandingPage.css"
 import Footer from '../clientComponents/Footer.jsx'
+import { useNavigate } from 'react-router-dom';
 const LandingPage = () => {
+  const navigate = useNavigate();
 
   const stats = [
     { value: "200+", label: "Verified Vendors" },
@@ -66,7 +68,7 @@ const LandingPage = () => {
         <h1 style={{ fontFamily: 'serif' }} className='fw-bold'>Your Dream Shadi,  <br /> <span style={{ color: '#FFE088' }}>Planned Intelligently.</span></h1>
         <h5 className='fst-italic fw-normal'>From venue to valima — plan everything in one place.</h5>
 
-        <div className="d-flex gap-3 mt-3">
+        <div className="d-flex gap-3 mt-3 justify-content-center">
           <button className='btn px-lg-5 py-3 start-planning-btn' style={{ backgroundColor: '#D4AF37', color: '#610000' }}>Start Planning</button>
           <button className='btn btn-outline-light px-lg-5 py-3'>View Demo</button>
         </div>
@@ -148,7 +150,7 @@ const LandingPage = () => {
      <Footer />
 
    {/* Floating action button */}
-      <button type="button" className="ww-fab" aria-label="AI Assistant" title='Need Wedding Ideas? Ask AI'>
+      <button type="button" className="ww-fab" aria-label="AI Assistant" title='Need Wedding Ideas? Ask AI' onClick={() => navigate('/Chatbot')}>
         <i className="bi bi-stars"></i>
       </button>
 
