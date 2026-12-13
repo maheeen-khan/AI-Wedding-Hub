@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login_Page.css";
+import { loginUser } from "../../../api/AuthApi.jsx";
 
 const Logo = () => (
   <svg width="48" height="60" viewBox="0 0 48 60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -67,8 +68,61 @@ export default function Login_Page() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [activeTab, setActiveTab] = useState("login");
+  const [error, setError] = useState("");
 
-  return (
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    localStorage.removeItem("token"); // Clear any existing token
+
+    try {
+      const data = await loginUser({
+        email: email,
+        password: password,
+      });
+
+      if (!data.success) {
+        setError(data.message);
+        return;
+      }
+
+      console.log("Login successful:", data);
+
+      const token = data.data.token;
+
+      // Save JWT token
+      localStorage.setItem("token", token);
+      console.log("Token saved to localStorage:", token);
+
+      // Decode the JWT payload (no extra API call needed — role is already in the token)
+      let role = null;
+      try {
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        role = payload.role;
+      } catch (decodeErr) {
+        console.error("Failed to decode token payload:", decodeErr);
+      }
+
+      setTimeout(() => {
+        if (role === "vendor") {
+          navigate("/vendor_dashboard");
+        } else if (role === "admin") {
+          navigate("/admin");
+        } else {
+          navigate("/setup-profile"); // client / couple
+        }
+      }, 1500);
+
+    } catch (error) {
+      const message =
+        error.response?.data?.message || "Login failed";
+
+      setError(message);
+    }
+  }
+
+
+return (
+  <form onSubmit={handleLogin}>
     <div className="ww-root">
       <div className="ww-page">
 
@@ -136,7 +190,6 @@ export default function Login_Page() {
                 <a href="#" className="ww-forgot">Forgot Password?</a>
               </div>
               <div className="ww-input-wrapper">
-                <span className="ww-input-icon"><LockIcon /></span>
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
@@ -155,11 +208,13 @@ export default function Login_Page() {
               </div>
             </div>
 
-            <button className="ww-login-btn" type="button" onClick={() => {
-              setTimeout(() => {
-                navigate("/setup-profile");
-              }, 2000);
-            }}>Login</button>
+            {error && (
+              <p className="text-danger small fst-italic mt-2">
+                {error}
+              </p>
+            )}
+
+            <button className="ww-login-btn" type="submit" >Login</button>
 
             <div className="ww-or-row">
               <div className="ww-or-line" />
@@ -191,5 +246,6 @@ export default function Login_Page() {
         </div>
       </div>
     </div>
-  );
-}
+  </form>
+);
+};
