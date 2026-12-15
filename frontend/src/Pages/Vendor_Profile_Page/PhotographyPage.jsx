@@ -7,128 +7,121 @@ import VendorInfoHeader from "../../components/Vendors_Component/VendorInfoHeade
 import InfoCardsGrid from "../../components/Vendors_Component/InfoCardsGrid/InfoCardsGrid";
 import AboutSection from "../../components/Vendors_Component/AboutSection/AboutSection";
 import BookingSidebar from "../../components/Vendors_Component/BookingSidebar/BookingSidebar";
-import MenuPackagesTable from "../../components/Vendors_Component/MenuPackagesTable/MenuPackagesTable";
-import EnhancementsList from "../../components/Vendors_Component/EnhancementsList/EnhancementsList";
-import ImportantNotice from "../../components/Vendors_Component/ImportantNotice/ImportantNotice";
 import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/ReviewsSection";
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
 import PackageTiers from "../../components/Vendors_Component/PackageTiers/PackageTiers";
-import PortfolioGrid from "../../components/Vendors_Component/PortfolioGrid/PortfolioGrid"
-import { photographyData } from "./data/photographyData";
+import PortfolioGrid from "../../components/Vendors_Component/PortfolioGrid/PortfolioGrid";
+import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
+import { PhotographyDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
+import useBookNow from "../../hooks/useBookNow";
 import "./tokens.css";
 import "./PageLayout.css";
-import { PhotographyDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
-import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
 
-/** Route: /vendor/photography/:id */
+/** Route: /Vendor_Profile_Page/photography/:id */
 export default function PhotographyPage() {
   const { id } = useParams();
-  
-   const [photographyDetails, setPhotographyDetails] = useState(null);
-    
-      useEffect(() => {
-        const fetchPhotographyDetails = async () => {
-          try {
-            const details = await PhotographyDetailPage(id);
-            console.log("API response:", details);
-            console.log("API data:", details.data);
-            console.log("API images:", details.data?.images);
-    
-    
-            setPhotographyDetails(details.data);
-          } catch (error) {
-            console.error("Error fetching photography details:", error);
-          }
-        };
-    
-        fetchPhotographyDetails();
-      }, [id]);
-  
-      console.log("Photography Details:", photographyDetails?.categoryDetails);
-    
-      if (!photographyDetails) {
-        return <p>Loading...</p>;
+  const [vendor, setVendor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  // hooks must run on every render, so this stays ABOVE the early returns
+  const handleBookNow = useBookNow(vendor);
+
+  useEffect(() => {
+    const fetchPhotographyDetails = async () => {
+      setLoading(true);
+      try {
+        const details = await PhotographyDetailPage(id);
+        if (details?.data) setVendor(details.data);
+        else setError(true);
+      } catch (err) {
+        console.error("Error fetching photography details:", err);
+        setError(true);
+      } finally {
+        setLoading(false);
       }
-    
-    const vendor = photographyDetails;
+    };
+
+    fetchPhotographyDetails();
+  }, [id]);
+
+  if (loading) return <div className="vp-loading">Loading...</div>;
+  if (error || !vendor) return <Navigate to="/" replace />;
+
+  const details = vendor.categoryDetails || {};
+
   const infoCards = [
-    { label: "Type", value: `${vendor.categoryDetails?.coverage_type || "N/A"}`, icon: "clock" },
-    { label: "Equipment", value: `${vendor.categoryDetails?.equipment || "N/A"}`, icon: "camera" },
-    { label: "Delivery", value: `${vendor.categoryDetails?.delivery_days || "N/A"} days`, icon: "truck" },
-    { label: "Team size", value: `${vendor.categoryDetails?.team_size || "N/A"} professionals`, icon: "users" },
-  ]
+    { label: "Coverage", value: details.coverage_type || "N/A", icon: "clock" },
+    { label: "Equipment", value: details.equipment || "N/A", icon: "camera" },
+    { label: "Delivery", value: details.delivery_days ? `${details.delivery_days} days` : "N/A", icon: "clock" },
+    { label: "Team Size", value: details.team_size ? `${details.team_size} professionals` : "N/A", icon: "users" },
+  ];
 
- const  packageTiers = {
-    title: "Packages",
-    tiers: [
-      {
-        name: "Mehndi Only",
-        price: "PKR 85,000",
-        features: ["1 Event (7 Hours)", "Photographers Only", "Digital High-Res Link"],
-      },
-      {
-        name: "Nikkah + Valima",
-        price: "PKR 150,000",
-        features: ["2 Events", "Cinematic Highlights", "Premium Photo Book"],
-        highlight: true,
-        ctaLabel: "Select Standard",
-      },
-      {
-        name: "The Full Journey",
-        price: "PKR 250,000",
-        features: ["3+ Events", "Bridal Shoot + Drone", "Luxury Boxed Album"],
-        ctaLabel: "Select Premium",
-      },
-    ],
-  }
-
-  const handleBookNow = (formData) => {
-    console.log("Photography booking submitted:", { vendorId: vendor.id, ...formData });
+  const booking = {
+    priceLabel: "Starting from",
+    priceValue: vendor.price_label,
   };
+
+  const tiers = (details.packages || []).map((p) => ({
+    name: p.name,
+    price: p.price,
+    features: (p.profile || "")
+      .split(",")
+      .map((f) => f.trim())
+      .filter(Boolean),
+    highlight: !!p.is_highlighted,
+    ctaLabel: `Select ${p.name}`,
+  }));
+
+  const portfolio = (vendor.images || []).map((img) => ({
+    src: img.image_url,
+    alt: img.alt_text || `${vendor.name} portfolio`,
+  }));
+
+  const reviews = (vendor.reviews || []).map((r) => ({
+    name: r.reviewer_name,
+    eventType: r.event_type,
+    rating: r.rating,
+    comment: r.comment,
+  }));
 
   return (
     <div className="vp-page">
-      <Navbar breadcrumbLabel={vendor.breadcrumbLabel} breadcrumbHref="/photography" />
+      <Navbar breadcrumbLabel="Photography" breadcrumbHref="/photography" />
 
       <main className="vp-page__main">
-        <ImageGallery images={vendor.images?.map(img => img.image_url) || []} vendorName={vendor.name} />
+        <ImageGallery
+          images={vendor.images?.map((img) => img.image_url) || []}
+          vendorName={vendor.name}
+        />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
             <VendorInfoHeader
               tags={vendor.tags}
               name={vendor.name}
-              location={vendor.location}
+              location={`${vendor.location}, ${vendor.city}`}
               rating={vendor.rating}
               reviewCount={vendor.review_count}
             />
             <InfoCardsGrid cards={infoCards} />
             <AboutSection vendorName={vendor.name} about={vendor.about} />
-
-             <AmenitiesSection amenities={vendor.amenities} />
+            {vendor.amenities?.length > 0 && (
+              <AmenitiesSection amenities={vendor.amenities} />
+            )}
           </div>
 
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
-              <BookingSidebar
-               
-              />
+              <BookingSidebar booking={booking} onBookNow={handleBookNow} />
             </div>
           </div>
         </div>
 
         <div className="vp-page__full-width">
-          <PackageTiers
-            title={packageTiers.title}
-            tiers={packageTiers.tiers}
-          />
-          <PortfolioGrid images={vendor.images.map(
-            img => ({
-              src: img.image_url,
-              alt: img.alt_text || "Portfolio Image",
-            })
-          )} />
-          <ReviewsSection title="What Couples Say" reviews={vendor.reviews} />
+          {tiers.length > 0 && <PackageTiers title="Packages" tiers={tiers} />}
+          {portfolio.length > 0 && <PortfolioGrid images={portfolio} />}
+          <ReviewsSection title="What Couples Say" reviews={reviews} />
           <FAQSection faqs={vendor.faqs} />
         </div>
       </main>
