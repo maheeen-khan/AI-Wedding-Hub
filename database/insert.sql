@@ -631,3 +631,39 @@ VALUES
 -- Wedding Wheels (18)
 (18, 'Farhan & Zoya', 'Barat · Nov 2025', 4, 'Good affordable wedding car service. The vehicle was clean and the driver was very punctual and professional.'),
 (18, 'Asad & Hira', 'Walima · Oct 2025', 4, 'Decent car rental service at an affordable price. Would recommend for couples on a budget.');
+
+
+-------------------INSERT PACKAGES---------------------------------------------------------\
+
+INSERT INTO menu_packages (vendor_id, name, profile, price, is_highlighted, sort_order) VALUES
+(13, 'Party Makeup',     'Day makeup, classy look',          'PKR 20,000', FALSE, 1),
+(13, 'Semi-Bridal',      'Bridal makeup, soft glam',         'PKR 30,000', FALSE, 2),
+(13, 'Signature Bridal', 'Luxe bridal, airbrush, full HD',   'PKR 45,000', TRUE,  3),
+(14, 'Party Makeup',     'Day makeup, classy look',          'PKR 15,000', FALSE, 1),
+(14, 'Signature Bridal', 'Luxe bridal, airbrush, full HD',   'PKR 35,000', TRUE,  2),
+(15, 'Party Makeup',     'Day makeup, classy look',          'PKR 18,000', FALSE, 1),
+(15, 'Signature Bridal', 'Luxe bridal, airbrush, full HD',   'PKR 40,000', TRUE,  2);
+
+INSERT INTO event_addons (vendor_id, addon_name, price) VALUES
+(13, 'Hair Styling', 'PKR 5,000'), (13, 'Lashes Application', 'PKR 2,500'),
+(14, 'Hair Styling', 'PKR 4,000'), (14, 'Lashes Application', 'PKR 2,000'),
+(15, 'Hair Styling', 'PKR 4,500'), (15, 'Contact Lenses', 'PKR 3,000');
+
+INSERT INTO menu_packages (vendor_id, name, profile, price, is_highlighted, sort_order) VALUES
+(10, 'Basic',    'Stage florals, Entrance decor, Centre table setup',        'PKR 500,000',   FALSE, 1),
+(10, 'Standard', 'Premium stage setup, LED lighting, Walkway decor',         'PKR 1,000,000', TRUE,  2),
+(10, 'Premium',  'Royal floral installations, Full venue lighting, Custom theme design', 'PKR 2,000,000', FALSE, 3),
+(11, 'Basic',    'Floral stage, Table centerpieces',                         'PKR 300,000',   FALSE, 1),
+(11, 'Premium',  'Full floral installation, Backdrop design, Lighting',      'PKR 800,000',   TRUE,  2),
+(12, 'Basic',    'Traditional stage, Entrance decor',                        'PKR 200,000',   FALSE, 1),
+(12, 'Premium',  'Full stage, Floral arrangements, Lighting setup',          'PKR 500,000',   TRUE,  2);
+
+
+INSERT INTO menu_packages (vendor_id, name, profile, price, is_highlighted, sort_order) VALUES
+(7, 'Mehndi Only',      '1 event (7 hours), Photographers only, Digital high-res link',  'PKR 85,000',  FALSE, 1),
+(7, 'Nikkah + Valima',  '2 events, Cinematic highlights, Premium photo book',            'PKR 150,000', TRUE,  2),
+(7, 'The Full Journey', '3+ events, Bridal shoot + drone, Luxury boxed album',           'PKR 250,000', FALSE, 3),
+(8, 'Single Event',     '1 event, 2 photographers, Online gallery',                      'PKR 70,000',  FALSE, 1),
+(8, 'Full Wedding',     '3 events, Drone coverage, Cinematic video, Online gallery',     'PKR 180,000', TRUE,  2),
+(9, 'Half Day',         'Half day coverage, 2 photographers, Edited photos',             'PKR 40,000',  FALSE, 1),
+(9, 'Full Day',         'Full day coverage, Cinematic video, Online gallery',            'PKR 90,000',  TRUE,  2);

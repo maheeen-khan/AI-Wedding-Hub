@@ -64,7 +64,7 @@ function App() {
 
         <Route path='/base' element={<BasePage/>}/>
 
-        <Route path='/booking-confirmation' element={<BookingConfirmation/>}/>t
+        <Route path='/booking-confirmation/:id' element={<BookingConfirmation/>}/>
         <Route path='/vendor_dashboard' element={<VendorDashboard/>}/>
         <Route path="/vendor-requests" element={<AllRequests />} />
         <Route path='/register-business' element={<RegisterBusiness />} />

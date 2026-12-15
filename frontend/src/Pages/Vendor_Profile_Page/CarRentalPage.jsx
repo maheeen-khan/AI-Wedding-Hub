@@ -1,4 +1,5 @@
-import { useParams, Navigate } from "react-router-dom";
+import { useParams, Navigate, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import Navbar from "../../components/Vendors_Component/Navbar/Navbar";
 import Footer from "../../components/Vendors_Component/footer/Footer";
 import ImageGallery from "../../components/Vendors_Component/ImageGallery/ImageGallery";
@@ -6,56 +7,150 @@ import VendorInfoHeader from "../../components/Vendors_Component/VendorInfoHeade
 import InfoCardsGrid from "../../components/Vendors_Component/InfoCardsGrid/InfoCardsGrid";
 import AboutSection from "../../components/Vendors_Component/AboutSection/AboutSection";
 import BookingSidebar from "../../components/Vendors_Component/BookingSidebar/BookingSidebar";
-import MenuPackagesTable from "../../components/Vendors_Component/MenuPackagesTable/MenuPackagesTable";
-import EnhancementsList from "../../components/Vendors_Component/EnhancementsList/EnhancementsList";
-import ImportantNotice from "../../components/Vendors_Component/ImportantNotice/ImportantNotice";
+import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
 import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/ReviewsSection";
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
-import FleetListing from "../../components/Vendors_Component/FleetListing/FleetListing";
-import AddonsTable from "../../components/Vendors_Component/AddonsTable/AddonsTable";
-import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection"
-import {carRentalData} from "./data/carRentalData"
 import "./tokens.css";
 import "./PageLayout.css";
 
+const API = "http://localhost:5000/api";
 
-/** Route: /vendor/car-rental/:id */
+/** Route: /Vendor_Profile_Page/car-rental/:id */
 export default function CarRentalPage() {
   const { id } = useParams();
-  const vendor = id && id !== carRentalData.id ? null : carRentalData;
+  const navigate = useNavigate(); // hooks stay at the top, before any early return
+  const [vendor, setVendor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  if (!vendor) return <Navigate to="/" replace />;
+  useEffect(() => {
+    setLoading(true);
+    fetch(`${API}/vendors/car-rental/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) setVendor(data.data);
+        else setError(true);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError(true);
+        setLoading(false);
+      });
+  }, [id]);
 
-  const handleBookNow = (formData) => {
-    console.log("Car rental booking submitted:", { vendorId: vendor.id, ...formData });
+  if (loading) return <div className="vp-loading">Loading...</div>;
+  if (error || !vendor) return <Navigate to="/" replace />;
+
+  const details = vendor.categoryDetails || {};
+  const images = (vendor.images || []).map((img) => img.image_url);
+
+  const infoCards = [
+    { label: "Car Model", value: details.car_model || "N/A", icon: "car" },
+    { label: "Car Type", value: details.car_type || "N/A", icon: "car" },
+    { label: "Fuel Type", value: details.fuel_type || "N/A", icon: "fuel" },
+    { label: "Chauffeur", value: details.with_driver ? "Included" : "Self Drive", icon: "driver" },
+  ];
+
+  const booking = {
+    priceLabel: "Starting from",
+    priceValue: vendor.price_label,
+  };
+
+  const bookingConfig = {
+    primaryLabel: "Book Now",
+    secondaryLabel: "Check Availability",
+    fields: [
+      { name: "eventDate", type: "date", label: "Event Date" },
+      { name: "pickupLocation", type: "text", label: "Pickup Location", placeholder: "e.g. DHA Phase 5, Karachi" },
+    ],
+  };
+
+  const reviews = (vendor.reviews || []).map((r) => ({
+    name: r.reviewer_name,
+    eventType: r.event_type,
+    rating: r.rating,
+    comment: r.comment,
+  }));
+
+  const handleBookNow = async (form) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please log in to book.");
+      navigate("/login");
+      return;
+    }
+
+    if (!form.eventDate) {
+      alert("Please select an event date.");
+      return;
+    }
+
+    // couple_name is NOT sent from here by default.
+    // The backend looks up the logged-in user's name in MySQL using the token.
+    // If your form has a "coupleName" input, it is sent as an optional override.
+    const bookingData = {
+      vendor_id: vendor.id,
+      couple_name: form.coupleName || undefined,
+      event_type: form.eventType || "",
+      event_date: form.eventDate,
+      guests: form.guestCount ? Number(form.guestCount) : null,
+      note: form.notes || "",
+    };
+    console.log("bookingData:", bookingData);
+
+    try {
+      const res = await fetch(`${API}/bookings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(bookingData),
+      });
+      const data = await res.json();
+      console.log("booking response:", data);
+
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem("token");
+        alert("Your session expired. Please log in again.");
+        navigate("/login");
+        return;
+      }
+
+      if (res.ok) navigate(`/booking-confirmation/${data.bookingId}`);
+      else alert(data.message || "Booking failed");
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong. Please try again.");
+    }
   };
 
   return (
     <div className="vp-page">
-      <Navbar breadcrumbLabel={vendor.breadcrumbLabel} breadcrumbHref="/vendors/car-rental" />
+      <Navbar breadcrumbLabel="Car Rental" breadcrumbHref="/car-rental" />
 
       <main className="vp-page__main">
-        <ImageGallery images={vendor.images} vendorName={vendor.name} />
+        <ImageGallery images={images} vendorName={vendor.name} />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
             <VendorInfoHeader
               tags={vendor.tags}
               name={vendor.name}
-              location={vendor.location}
+              location={`${vendor.location}, ${vendor.city}`}
               rating={vendor.rating}
-              reviewCount={vendor.reviewCount}
+              reviewCount={vendor.review_count}
             />
-            <InfoCardsGrid cards={vendor.infoCards} />
+            <InfoCardsGrid cards={infoCards} />
             <AboutSection vendorName={vendor.name} about={vendor.about} />
-            <FleetListing cars={vendor.fleet} />
           </div>
 
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
               <BookingSidebar
-                booking={vendor.booking}
-                config={vendor.bookingConfig}
+                booking={booking}
+                config={bookingConfig}
                 onBookNow={handleBookNow}
               />
             </div>
@@ -63,13 +158,10 @@ export default function CarRentalPage() {
         </div>
 
         <div className="vp-page__full-width">
-          <AddonsTable
-            title="Event Packages"
-            columns={vendor.eventPackagesColumns}
-            rows={vendor.eventPackages}
-          />
-          <AmenitiesSection title="Service Coverage" amenities={vendor.serviceAreas} />
-          <ReviewsSection title="What Couples Say" reviews={vendor.reviews} />
+          {(vendor.amenities || []).length > 0 && (
+            <AmenitiesSection title="What's Included" amenities={vendor.amenities} />
+          )}
+          <ReviewsSection title="What Couples Say" reviews={reviews} />
           <FAQSection faqs={vendor.faqs} />
         </div>
       </main>

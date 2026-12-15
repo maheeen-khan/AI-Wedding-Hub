@@ -73,3 +73,43 @@ export async function getBookingsByUserId(userId) {
   );
   return rows;
 }
+
+// client views one booking (used by the confirmation page)
+export async function getBookingById(bookingId, userId) {
+  const [rows] = await pool.query(
+    `SELECT b.*, v.name AS vendor_name, v.category
+     FROM bookings b
+     JOIN vendors v ON v.id = b.vendor_id
+     WHERE b.id = ? AND b.user_id = ?`,
+    [bookingId, userId]
+  );
+  return rows[0];
+}
+
+// the booking form has no couple name field, so build it from the profile
+export async function getCoupleName(userId) {
+  const [[profile]] = await pool.query(
+    `SELECT bride_name, groom_name FROM wedding_profiles WHERE user_id = ?`,
+    [userId]
+  );
+  if (profile?.bride_name && profile?.groom_name) {
+    return `${profile.bride_name} & ${profile.groom_name}`;
+  }
+  const [[user]] = await pool.query(
+    `SELECT full_name FROM users WHERE id = ?`,
+    [userId]
+  );
+  return user?.full_name || "Couple";
+
+}
+
+export async function getBookingDetails(req, res) {
+  try {
+    const booking = await getBookingById(req.params.id, req.user.id);
+    if (!booking) return res.status(404).json({ message: "Booking not found" });
+    res.json(booking);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Failed to load booking" });
+  }
+}

@@ -7,113 +7,113 @@ import VendorInfoHeader from "../../components/Vendors_Component/VendorInfoHeade
 import InfoCardsGrid from "../../components/Vendors_Component/InfoCardsGrid/InfoCardsGrid";
 import AboutSection from "../../components/Vendors_Component/AboutSection/AboutSection";
 import BookingSidebar from "../../components/Vendors_Component/BookingSidebar/BookingSidebar";
-import MenuPackagesTable from "../../components/Vendors_Component/MenuPackagesTable/MenuPackagesTable";
-import EnhancementsList from "../../components/Vendors_Component/EnhancementsList/EnhancementsList";
-import ImportantNotice from "../../components/Vendors_Component/ImportantNotice/ImportantNotice";
 import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/ReviewsSection";
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
 import PackageTiers from "../../components/Vendors_Component/PackageTiers/PackageTiers";
-import { decorData } from "./data/decorData";
+import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
+import { DecorDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
+import useBookNow from "../../hooks/useBookNow";
 import "./tokens.css";
 import "./PageLayout.css";
-import { DecorDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
-import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
 
-/** Route: /vendor/decor/:id */
+/** Route: /Vendor_Profile_Page/decor/:id */
 export default function DecorPage() {
   const { id } = useParams();
+  const [vendor, setVendor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const [decorDetails, setDecorDetails] = useState(null);
+  // hooks must run on every render, so this stays ABOVE the early returns
+  const handleBookNow = useBookNow(vendor);
 
   useEffect(() => {
     const fetchDecorDetails = async () => {
+      setLoading(true);
       try {
         const details = await DecorDetailPage(id);
-        console.log("API response:", details);
-        console.log("API data:", details.data);
-        console.log("API images:", details.data?.images);
-        setDecorDetails(details.data);
-      } catch (error) {
-        console.error("Error fetching decor details:", error);
+        if (details?.data) setVendor(details.data);
+        else setError(true);
+      } catch (err) {
+        console.error("Error fetching decor details:", err);
+        setError(true);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchDecorDetails();
   }, [id]);
 
-  if (!decorDetails) {
-    return <p>Loading...</p>;
-  }
+  if (loading) return <div className="vp-loading">Loading...</div>;
+  if (error || !vendor) return <Navigate to="/" replace />;
 
-   const vendor = decorDetails;
-const infoCards = [
-    { label: "Decor Type", value: `${vendor.categoryDetails.decor_type || "N/A"}`, icon: "sparkles" },
-    { label: "Setup Time", value: `${vendor.setup_time || "6-8 Hours"}`, icon: "clock" },
-    { label: "Style", value: `${vendor.categoryDetails.theme || "Modern & Traditional"}`, icon: "palette" },
-    
+  const details = vendor.categoryDetails || {};
+
+  const infoCards = [
+    { label: "Decor Type", value: details.decor_type || "N/A", icon: "sparkles" },
+    { label: "Style", value: details.theme || "N/A", icon: "palette" },
+    { label: "Starting Price", value: vendor.price_label || "N/A", icon: "clock" },
   ];
 
-  const  packageTiers =  {
-    title: "Packages",
-    tiers: [
-      {
-        name: "Basic",
-        price: "PKR 85,000",
-        features: ["Stage Florals", "Entrance Decor", "Centre Table Setup"],
-      },
-      {
-        name: "Standard",
-        price: "PKR 150,000",
-        features: ["Premium Stage Setup", "LED Lighting", "Walkway Decor"],
-        highlight: true,
-        ctaLabel: "Select Standard",
-      },
-      {
-        name: "Premium",
-        price: "PKR 300,000",
-        features: ["Royal Floral Installations", "Full Venue Lighting", "Custom Theme Design"],
-        ctaLabel: "Select Premium",
-      },
-    ],
-  }
-  const handleBookNow = (formData) => {
-    console.log("Decor booking submitted:", { vendorId: vendor.id, ...formData });
+  const booking = {
+    priceLabel: "Starting from",
+    priceValue: vendor.price_label,
   };
+
+  const tiers = (details.packages || []).map((p) => ({
+    name: p.name,
+    price: p.price,
+    features: (p.profile || "")
+      .split(",")
+      .map((f) => f.trim())
+      .filter(Boolean),
+    highlight: !!p.is_highlighted,
+    ctaLabel: `Select ${p.name}`,
+  }));
+
+  const reviews = (vendor.reviews || []).map((r) => ({
+    name: r.reviewer_name,
+    eventType: r.event_type,
+    rating: r.rating,
+    comment: r.comment,
+  }));
 
   return (
     <div className="vp-page">
-      <Navbar breadcrumbLabel={vendor.breadcrumbLabel} breadcrumbHref="/decor" />
+      <Navbar breadcrumbLabel="Wedding Decor" breadcrumbHref="/decor" />
 
       <main className="vp-page__main">
-        <ImageGallery  images={vendor.images?.map(img => img.image_url) || []}  vendorName={vendor.name} />
+        <ImageGallery
+          images={vendor.images?.map((img) => img.image_url) || []}
+          vendorName={vendor.name}
+        />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
             <VendorInfoHeader
               tags={vendor.tags}
               name={vendor.name}
-              location={vendor.location}
+              location={`${vendor.location}, ${vendor.city}`}
               rating={vendor.rating}
               reviewCount={vendor.review_count}
             />
             <InfoCardsGrid cards={infoCards} />
             <AboutSection vendorName={vendor.name} about={vendor.about} />
-
-            <AmenitiesSection amenities={vendor.amenities} />
-            
+            {vendor.amenities?.length > 0 && (
+              <AmenitiesSection amenities={vendor.amenities} />
+            )}
           </div>
 
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
-              <BookingSidebar
-              />
+              <BookingSidebar booking={booking} onBookNow={handleBookNow} />
             </div>
           </div>
         </div>
 
         <div className="vp-page__full-width">
-          <PackageTiers title={packageTiers.title} tiers={packageTiers.tiers} />
-          <ReviewsSection title="What Couples Say" reviews={vendor.reviews} />
+          {tiers.length > 0 && <PackageTiers title="Packages" tiers={tiers} />}
+          <ReviewsSection title="What Couples Say" reviews={reviews} />
           <FAQSection faqs={vendor.faqs} />
         </div>
       </main>

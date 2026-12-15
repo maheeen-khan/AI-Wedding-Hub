@@ -11,7 +11,7 @@ import {
   getEventAddons,
   getVendorReviews,
   getVendorFaqs,
-   getPhotographyDetails,  // ← add
+  getPhotographyDetails,  // ← add
   getDecorDetails,        // ← add
   getMakeupDetails,       // ← add
   getCarRentalDetails,    // ← add
@@ -118,18 +118,25 @@ export const getVendorProfile = async (req, res) => {
       const addons = await getEventAddons(id);
       categoryDetails = { ...details, packages, addons };
     }
-    
+
 
     if (category === 'photography') {
-      categoryDetails = await getPhotographyDetails(id) || {};
+      const details  = await getPhotographyDetails(id) || {};
+      const packages = await getMenuPackages(id);
+      categoryDetails = { ...details, packages };
     }
 
     if (category === 'decor') {
-      categoryDetails = await getDecorDetails(id) || {};
+      const details  = await getDecorDetails(id) || {};
+      const packages = await getMenuPackages(id);
+      categoryDetails = { ...details, packages };
     }
 
     if (category === 'makeup') {
-      categoryDetails = await getMakeupDetails(id) || {};
+      const details = await getMakeupDetails(id) || {};
+      const packages = await getMenuPackages(id);
+      const addons = await getEventAddons(id);
+      categoryDetails = { ...details, packages, addons };
     }
 
     if (category === 'car-rental') {
