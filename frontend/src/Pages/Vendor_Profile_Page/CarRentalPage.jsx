@@ -42,13 +42,6 @@ export default function CarRentalPage() {
   }
   const vendor = carRentalDetails;
 
-  const infoCards =  [
-    { label: "Car Model", value: `${vendor.categoryDetails.car_model}`, icon: "car" },
-    { label: "Car Type", value: `${vendor.categoryDetails.car_type}`, icon: "sparkles" },
-    { label: "Driver", value: `${vendor.categoryDetails.with_driver == 1 ? 'Included' : 'Not Included'}`, icon: "driver" },
-    { label: "Decoration", value: "Bridal Style Available", icon: "palette" },
-  ]
-
   if (loading) return <div className="vp-loading">Loading...</div>;
   if (error || !vendor) return <Navigate to="/" replace />;
 
