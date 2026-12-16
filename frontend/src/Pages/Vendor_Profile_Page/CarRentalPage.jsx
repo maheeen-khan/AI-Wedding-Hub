@@ -12,31 +12,42 @@ import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/Re
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
 import "./tokens.css";
 import "./PageLayout.css";
+import { CarRentalDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
 
 const API = "http://localhost:5000/api";
 
 /** Route: /Vendor_Profile_Page/car-rental/:id */
 export default function CarRentalPage() {
   const { id } = useParams();
-  const navigate = useNavigate(); // hooks stay at the top, before any early return
-  const [vendor, setVendor] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [carRentalDetails, setCarRentalDetails] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`${API}/vendors/car-rental/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setVendor(data.data);
-        else setError(true);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError(true);
-        setLoading(false);
-      });
+    const fetchCarRentalDetails = async () => {
+      try {
+        const details = await CarRentalDetailPage(id);
+        console.log("API response:", details);
+        console.log("API data:", details.data);
+        console.log("API images:", details.data?.images);
+        setCarRentalDetails(details.data);
+      } catch (error) {
+        console.error("Error fetching car rental details:", error);
+      }
+    };
+
+    fetchCarRentalDetails();
   }, [id]);
+
+  if (!carRentalDetails) {
+    return <p>Loading...</p>;
+  }
+  const vendor = carRentalDetails;
+
+  const infoCards =  [
+    { label: "Car Model", value: `${vendor.categoryDetails.car_model}`, icon: "car" },
+    { label: "Car Type", value: `${vendor.categoryDetails.car_type}`, icon: "sparkles" },
+    { label: "Driver", value: `${vendor.categoryDetails.with_driver == 1 ? 'Included' : 'Not Included'}`, icon: "driver" },
+    { label: "Decoration", value: "Bridal Style Available", icon: "palette" },
+  ]
 
   if (loading) return <div className="vp-loading">Loading...</div>;
   if (error || !vendor) return <Navigate to="/" replace />;
@@ -131,7 +142,7 @@ export default function CarRentalPage() {
       <Navbar breadcrumbLabel="Car Rental" breadcrumbHref="/car-rental" />
 
       <main className="vp-page__main">
-        <ImageGallery images={images} vendorName={vendor.name} />
+        <ImageGallery images={vendor.images?.map(img => img.image_url) || []} vendorName={vendor.name} />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
@@ -142,8 +153,13 @@ export default function CarRentalPage() {
               rating={vendor.rating}
               reviewCount={vendor.review_count}
             />
-            <InfoCardsGrid cards={infoCards} />
+            {infoCards.length > 0 && <InfoCardsGrid cards={infoCards} />}
+            
             <AboutSection vendorName={vendor.name} about={vendor.about} />
+
+            <AmenitiesSection amenities={vendor.amenities} />
+            
+            <FleetListing cars={vendor.fleet} />
           </div>
 
           <div className="vp-page__side-col">

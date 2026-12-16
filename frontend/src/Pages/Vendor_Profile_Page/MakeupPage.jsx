@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Navbar from "../../components/Vendors_Component/Navbar/Navbar";
@@ -14,6 +15,9 @@ import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection
 import useBookNow from "../../hooks/useBookNow";
 import "./tokens.css";
 import "./PageLayout.css";
+import { MakeupDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
+import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection"; 
+
 
 /** Route: /Vendor_Profile_Page/makeup/:id */
 export default function MakeupPage() {
@@ -80,10 +84,10 @@ export default function MakeupPage() {
 
   return (
     <div className="vp-page">
-      <Navbar breadcrumbLabel="Makeup Artists" breadcrumbHref="/makeup" />
+      <Navbar breadcrumbLabel={vendor.breadcrumbLabel} breadcrumbHref="/makeup" />
 
       <main className="vp-page__main">
-        <ImageGallery images={images} vendorName={vendor.name} />
+        <ImageGallery images={vendor.images?.map(img => img.image_url) || []} vendorName={vendor.name} />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
@@ -96,6 +100,9 @@ export default function MakeupPage() {
             />
             <InfoCardsGrid cards={infoCards} />
             <AboutSection vendorName={vendor.name} about={vendor.about} />
+
+            <AmenitiesSection amenities={vendor.amenities} />
+            
           </div>
 
           <div className="vp-page__side-col">
