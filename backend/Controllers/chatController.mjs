@@ -110,6 +110,8 @@ async function saveMessage(userId, chatId, role, content, vendors = null) {
   );
 }
 
+const INVITE_LINK = { label: "Open Invitations", to: "/Invitation" }; 
+const wantsInvitations = (text) => /invit|guest list/i.test(text);
 // ---------- POST /api/chat ----------
 export const chat = async (req, res) => {
   try {
@@ -136,6 +138,12 @@ export const chat = async (req, res) => {
 
     // save the user's message
     if (userId && chat_id) await saveMessage(userId, chat_id, "user", last.content);
+    if (wantsInvitations(last.content)) {
+      const reply =
+        "Here's how invitations work:\n1. Choose a card design.\n2. Add your guest list.\n3. Type each guest's name and the card is made in your design.\n4. The personalized cards are sent to guests on WhatsApp.";
+      if (userId && chat_id) await saveMessage(userId, chat_id, "assistant", reply);
+      return res.json({ reply, vendors: [], links: [INVITE_LINK] });
+    }
 
     // saved wedding profile so the AI doesn't re-ask known things
     let profile = {};
@@ -151,7 +159,7 @@ export const chat = async (req, res) => {
 Couple's profile: ${JSON.stringify(profile)}
 
 How to work:
-1. If the user gives a budget or inspiration, acknowledge it, then ask which services they want:
+1. If the user gives a budget or inspiration, acknowledge it, then ask which vendor services they want:
    venue, catering, photography, decor, bridal makeup, henna artist, car rental.
 2. Suggest a sensible split of their total budget across the chosen services and confirm it.
 3. For each service, call search_vendors with that service's budget and the guest count.
@@ -162,7 +170,12 @@ How to work:
 8. Keep replies under 4 short lines. Vendor cards are shown automatically, so never repeat vendor details, prices or tables in your text.
 9. Use plain text. No tables, no bold, no markdown symbols.
 10. For a budget summary, use one simple line per item, like: "Venue: PKR 100,000" and end with "Remaining: PKR 200,000".
-11. End with one short question about the next step.`;
+11. End with one short question about the next step.
+
+APP FEATURES (built into WeddingWala, these are NOT vendors):
+INVITATIONS: the app has an Invitations page, reachable from "Invitations" in the top navigation bar. The user picks a card design from several templates, adds their guest list, and types each guest's name. The card is then generated for each guest in the chosen design with their name on it, and sent via WhatsApp.
+- If the user asks about invitations, cards, guest lists or sending invites, explain these steps in 3 short lines and tell them to open "Invitations" in the navbar.
+- Never say invitations are unavailable. Never call search_vendors for invitations.`;
 
     const convo = [{ role: "system", content: system }, ...history];
     const foundVendors = [];
@@ -171,16 +184,14 @@ How to work:
       const data = await callGroq(convo);
       const msg = data.choices[0].message;
 
-      // no tool call -> this is the final answer
       if (!msg.tool_calls?.length) {
-        const reply = msg.content || "Sorry, I couldn't come up with a reply.";
+  const reply = msg.content || "Sorry, I couldn't come up with a reply."; // final ans no more tool call
+  const vendors = [...new Map(foundVendors.map((v) => [v.id, v])).values()]; // remove duplicate vendors
+  const links = wantsInvitations(last.content) ? [INVITE_LINK] : [];
 
-        // remove duplicate vendors
-        const vendors = [...new Map(foundVendors.map((v) => [v.id, v])).values()];
-
-        if (userId && chat_id) await saveMessage(userId, chat_id, "assistant", reply, vendors);
-        return res.json({ reply, vendors });
-      }
+  if (userId && chat_id) await saveMessage(userId, chat_id, "assistant", reply, vendors);
+  return res.json({ reply, vendors, links });
+}
 
       convo.push(msg);
 

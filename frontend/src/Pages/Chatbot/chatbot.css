@@ -19,7 +19,7 @@
 }
 
 .zoya-logo {
-  font-size: 20px;
+  font-size: 10px;
   font-weight: 700;
   color: #7a1f2b;
 }
@@ -69,7 +69,7 @@
 /* ===== Main ===== */
 .zoya-main {
   flex: 1;
-  padding: 40px 60px;
+  padding: 20px 20px;
 }
 
 .zoya-eyebrow {
@@ -84,7 +84,7 @@
   font-family: Georgia, "Times New Roman", serif;
   font-size: 32px;
   color: #7a1f2b;
-  margin: 6px 0 24px;
+  margin: 6px 24px;
 }
 
 .zoya-panel {
@@ -245,22 +245,27 @@
   line-height: 1.5;
 }
 
-.zoya-message p {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-}
-
-.zoya-message-bot p {
-  background: #f7ece4;
-  border-top-left-radius: 2px;
-}
-
 .zoya-message-user {
   align-self: flex-end;
 }
 
-.zoya-message-user p {
+.zoya-message p {
+  margin: 0;
+}
+
+.zoya-text,
+.zoya-message > p {
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.zoya-message-bot .zoya-text,
+.zoya-message-bot > p {
+  background: #f7ece4;
+  border-top-left-radius: 2px;
+}
+
+.zoya-message-user .zoya-text {
   background: #7a1f2b;
   color: #fff;
   border-top-right-radius: 2px;
@@ -398,7 +403,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 60px;
+  padding: 10px 30px;
   border-top: 1px solid #f0e2d8;
   background: #fff;
   font-size: 12px;
@@ -460,21 +465,102 @@
   overflow-y: auto;
 }
 
+.zoya-panel { position: relative; }
+.zoya-menu-btn { display: none; font-size: 20px; }
+.zoya-backdrop { display: none; }
+
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
+  .zoya-main {
+    padding: 24px 16px;
+  }
+
+  .zoya-navbar {
+    padding: 16px;
+  }
+
   .zoya-panel {
     flex-direction: column;
+    gap: 0;
+    height: calc(100vh - 200px);
+    min-height: 480px;
+    max-height: none;
   }
+
+  /* sidebar becomes a compact strip on top, NOT full height */
+  .zoya-menu-btn {
+    display: inline-block;
+  }
+
+  /* sidebar becomes an off-canvas drawer */
   .zoya-sidebar {
-    width: auto;
-    border-right: none;
-    border-bottom: 1px solid #f0e2d8;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    max-width: 80%;
+    height: 100%;
+    max-height: none;
+    z-index: 20;
+    padding: 20px;
+    border-right: 1px solid #f0e2d8;
+    border-bottom: none;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
   }
+
+  .zoya-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .zoya-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 10;
+  }
+
+  .zoya-new-chat {
+    margin-bottom: 20px;
+  }
+
+  /* chat window takes all the remaining space */
+  .zoya-chat-window {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .zoya-message {
+    max-width: 90%;
+  }
+
   .zoya-vendor-cards {
     flex-wrap: wrap;
     margin-left: 0;
   }
+
+  .zoya-vendor-card {
+    width: 100%;
+    max-width: 260px;
+  }
+
   .zoya-quick-actions {
     margin-left: 0;
+  }
+
+    .zoya-footer {
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .zoya-footer-links {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
