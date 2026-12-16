@@ -26,6 +26,10 @@ CREATE TABLE vendors (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE vendors
+  ADD COLUMN user_id INT NOT NULL,
+  ADD FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
 -- 5. VENDOR IMAGES
 CREATE TABLE vendor_images (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -177,3 +181,52 @@ CREATE TABLE reviews (
 );
 
 
+CREATE TABLE bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  vendor_id INT NOT NULL,
+  user_id INT NOT NULL,
+  couple_name VARCHAR(150) NOT NULL,
+  event_type VARCHAR(100),
+  event_date DATE,
+  guests INT,
+  note VARCHAR(255),
+  status ENUM('pending', 'confirmed', 'declined', 'completed') DEFAULT 'pending',
+  price DECIMAL(10,2) DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+
+
+
+ALTER TABLE vendors 
+ADD COLUMN capacity VARCHAR(50) AFTER location;
+UPDATE vendors SET capacity = '300-1000' WHERE id = 1;
+UPDATE vendors SET capacity = '300-1000' WHERE id = 2;
+UPDATE vendors SET capacity = '400-800'  WHERE id = 3;
+
+ALTER TABLE vendors
+  MODIFY category ENUM('venue','catering','photography','decor','makeup','car-rental','henna') NOT NULL,
+  ADD COLUMN price_unit ENUM('per_head','per_day','per_event') DEFAULT 'per_event';
+
+UPDATE vendors SET price_unit='per_head' WHERE category IN ('venue','catering','henna');
+UPDATE vendors SET price_unit='per_day'  WHERE category IN ('photography','car-rental');
+UPDATE vendors SET price_unit='per_event' WHERE category IN ('decor','makeup');
+
+CREATE TABLE chat_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  chat_id VARCHAR(36) NOT NULL,
+  role ENUM('user','assistant') NOT NULL,
+  content TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+ALTER TABLE chat_messages ADD COLUMN vendors JSON NULL;
+SELECT id, name, category, price_unit, price_min FROM vendors WHERE category = 'venue';
+ALTER TABLE vendors MODIFY user_id INT NULL;
+DELETE FROM vendors;
+ALTER TABLE vendors AUTO_INCREMENT = 1;
+ALTER TABLE vendors ADD COLUMN capacity VARCHAR(50) AFTER location;

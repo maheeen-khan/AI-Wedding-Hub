@@ -11,67 +11,91 @@ import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSectio
 import PricingSection from "../../components/Vendors_Component/PricingSection/PricingSection";
 import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/ReviewsSection";
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
-import { venueData } from "./data/venueData";
+import { VenueDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
+import useBookNow from "../../hooks/useBookNow";
 import "./tokens.css";
 import "./PageLayout.css";
-import { VenueDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
 
+const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 /** Route: /Vendor_Profile_Page/venue/:id */
 export default function VenuePage() {
   const { id } = useParams();
+  const [vendor, setVendor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const [venueDetails, setVenueDetails] = useState(null);
+  // hooks must run on every render, so this stays ABOVE the early returns
+  const handleBookNow = useBookNow(vendor);
 
   useEffect(() => {
     const fetchVenueDetails = async () => {
+      setLoading(true);
       try {
         const details = await VenueDetailPage(id);
-        console.log("API response:", details);
-        console.log("API data:", details.data);
-        console.log("API images:", details.data?.images);
-
-
-        setVenueDetails(details.data);
-      } catch (error) {
-        console.error("Error fetching venue details:", error);
+        if (details?.data) setVendor(details.data);
+        else setError(true);
+      } catch (err) {
+        console.error("Error fetching venue details:", err);
+        setError(true);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchVenueDetails();
   }, [id]);
 
-  if (!venueDetails) {
-    return <p>Loading...</p>;
-  }
+  if (loading) return <div className="vp-loading">Loading...</div>;
+  if (error || !vendor) return <Navigate to="/" replace />;
 
-
-
-  const vendor = venueDetails;
+  const details = vendor.categoryDetails || {};
 
   const infoCards = [
-    { label: "Venue Type", value: vendor.categoryDetails.venue_type, icon: "building" },
-    { label: "Capacity", value: `${vendor.categoryDetails.capacity_min} - ${vendor.categoryDetails.capacity_max} Guests`, icon: "users" },
-    { label: "Parking Slots", value: `${vendor.categoryDetails.parking_slots} Vehicles`, icon: "parking" },
-    { label: "Catering", value: `${vendor.categoryDetails.catering_policy}`, icon: "utensils" },
-  ]
+    { label: "Venue Type", value: details.venue_type || "N/A", icon: "building" },
+    {
+      label: "Capacity",
+      value: details.capacity_min ? `${details.capacity_min} - ${details.capacity_max} Guests` : "N/A",
+      icon: "users",
+    },
+    {
+      label: "Parking Slots",
+      value: details.parking_slots ? `${details.parking_slots} Vehicles` : "N/A",
+      icon: "parking",
+    },
+    { label: "Catering", value: details.catering_policy || "N/A", icon: "utensils" },
+  ];
 
-  // if (!vendor) return <Navigate to="/" replace />;
-
-  const handleBookNow = (formData) => {
-    console.log("Venue booking submitted:", { vendorId: vendor.id, ...formData });
+  const booking = {
+    priceLabel: "Price starts from",
+    priceValue: vendor.price_label,
   };
-    let breadcrumbLabel = "Wedding Venues";
 
+  // both shapes are included, because the PricingSection component may use either
+  const pricing = {
+    rangeLabel: "PRICE PER HEAD RANGE",
+    range: `PKR ${fmt(vendor.price_min)} - ${fmt(vendor.price_max)}`,
+    note: "*Prices vary based on menu selection and guest count",
+    price_min: vendor.price_min,
+    price_max: vendor.price_max,
+    sampleMenu: [],
+  };
+
+  const reviews = (vendor.reviews || []).map((r) => ({
+    name: r.reviewer_name,
+    eventType: r.event_type,
+    rating: r.rating,
+    comment: r.comment,
+  }));
 
   return (
     <div className="vp-page">
-      <Navbar breadcrumbLabel={breadcrumbLabel} breadcrumbHref="/venue" />
+      <Navbar breadcrumbLabel="Wedding Venues" breadcrumbHref="/venue" />
 
       <main className="vp-page__main">
         <ImageGallery
-          images={venueDetails.images?.map(img => img.image_url) || []}
-          vendorName={venueDetails.name}
+          images={vendor.images?.map((img) => img.image_url) || []}
+          vendorName={vendor.name}
         />
 
         <div className="vp-page__columns">
@@ -79,25 +103,27 @@ export default function VenuePage() {
             <VendorInfoHeader
               tags={vendor.tags}
               name={vendor.name}
-              location={vendor.location}
+              location={`${vendor.location}, ${vendor.city}`}
               rating={vendor.rating}
-              reviewCount={vendor.reviewCount}
+              reviewCount={vendor.review_count}
             />
             <InfoCardsGrid cards={infoCards} />
             <AboutSection vendorName={vendor.name} about={vendor.about} />
-            <AmenitiesSection amenities={vendor.amenities} />
+            {vendor.amenities?.length > 0 && (
+              <AmenitiesSection amenities={vendor.amenities} />
+            )}
           </div>
 
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
-              <BookingSidebar />
+              <BookingSidebar booking={booking} onBookNow={handleBookNow} />
             </div>
           </div>
         </div>
 
         <div className="vp-page__full-width">
-          <PricingSection pricing={{ price_min: vendor.price_min, price_max: vendor.price_max }} />
-          <ReviewsSection reviews={vendor.reviews} />
+          <PricingSection pricing={pricing} />
+          <ReviewsSection reviews={reviews} />
           <FAQSection faqs={vendor.faqs} />
         </div>
       </main>
