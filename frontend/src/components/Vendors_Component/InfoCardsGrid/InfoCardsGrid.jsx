@@ -39,11 +39,11 @@ export default function InfoCardsGrid({ cards = [] }) {
       {cards.map((card) => {
         const Icon = ICONS[card.icon] ?? Building2;
         return (
-          <div key={card.label} className="vp-info-card">
+          <div key={card?.label} className="vp-info-card">
             <Icon size={20} className="vp-info-card__icon" />
             <div>
-              <p className="vp-info-card__label">{card.label}</p>
-              <p className="vp-info-card__value">{card.value}</p>
+              <p className="vp-info-card__label">{card?.label}</p>
+              <p className="vp-info-card__value">{card?.value}</p>
             </div>
           </div>
         );

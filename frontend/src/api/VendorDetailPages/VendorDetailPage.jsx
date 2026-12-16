@@ -48,3 +48,23 @@ export const DecorDetailPage = async (id) => {
         throw error;
     }
 }
+
+export const MakeupDetailPage = async (id) => {
+    try {
+        const response = await axios.get(`${API_URL}/makeup/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching makeup details:", error);
+        throw error;
+    }
+}
+
+export const CarRentalDetailPage = async (id) => {
+    try {
+        const response = await axios.get(`${API_URL}/car-rental/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching car rental details:", error);
+        throw error;
+    }
+}

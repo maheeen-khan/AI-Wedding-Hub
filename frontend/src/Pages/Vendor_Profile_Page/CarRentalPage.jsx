@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import Navbar from "../../components/Vendors_Component/Navbar/Navbar";
 import Footer from "../../components/Vendors_Component/footer/Footer";
@@ -17,14 +18,41 @@ import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSectio
 import {carRentalData} from "./data/carRentalData"
 import "./tokens.css";
 import "./PageLayout.css";
+import { CarRentalDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
 
 
 /** Route: /vendor/car-rental/:id */
 export default function CarRentalPage() {
   const { id } = useParams();
-  const vendor = id && id !== carRentalData.id ? null : carRentalData;
+  const [carRentalDetails, setCarRentalDetails] = useState(null);
 
-  if (!vendor) return <Navigate to="/" replace />;
+  useEffect(() => {
+    const fetchCarRentalDetails = async () => {
+      try {
+        const details = await CarRentalDetailPage(id);
+        console.log("API response:", details);
+        console.log("API data:", details.data);
+        console.log("API images:", details.data?.images);
+        setCarRentalDetails(details.data);
+      } catch (error) {
+        console.error("Error fetching car rental details:", error);
+      }
+    };
+
+    fetchCarRentalDetails();
+  }, [id]);
+
+  if (!carRentalDetails) {
+    return <p>Loading...</p>;
+  }
+  const vendor = carRentalDetails;
+
+  const infoCards =  [
+    { label: "Car Model", value: `${vendor.categoryDetails.car_model}`, icon: "car" },
+    { label: "Car Type", value: `${vendor.categoryDetails.car_type}`, icon: "sparkles" },
+    { label: "Driver", value: `${vendor.categoryDetails.with_driver == 1 ? 'Included' : 'Not Included'}`, icon: "driver" },
+    { label: "Decoration", value: "Bridal Style Available", icon: "palette" },
+  ]
 
   const handleBookNow = (formData) => {
     console.log("Car rental booking submitted:", { vendorId: vendor.id, ...formData });
@@ -35,7 +63,7 @@ export default function CarRentalPage() {
       <Navbar breadcrumbLabel={vendor.breadcrumbLabel} breadcrumbHref="/vendors/car-rental" />
 
       <main className="vp-page__main">
-        <ImageGallery images={vendor.images} vendorName={vendor.name} />
+        <ImageGallery images={vendor.images?.map(img => img.image_url) || []} vendorName={vendor.name} />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
@@ -44,10 +72,14 @@ export default function CarRentalPage() {
               name={vendor.name}
               location={vendor.location}
               rating={vendor.rating}
-              reviewCount={vendor.reviewCount}
+              reviewCount={vendor.review_count}
             />
-            <InfoCardsGrid cards={vendor.infoCards} />
+            {infoCards.length > 0 && <InfoCardsGrid cards={infoCards} />}
+            
             <AboutSection vendorName={vendor.name} about={vendor.about} />
+
+            <AmenitiesSection amenities={vendor.amenities} />
+            
             <FleetListing cars={vendor.fleet} />
           </div>
 
