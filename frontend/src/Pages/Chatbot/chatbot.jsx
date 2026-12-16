@@ -42,7 +42,8 @@ export default function Chatbot() {
   const [messages, setMessages] = useState([GREETING]);
   const [chats, setChats] = useState([]);
   const messagesRef = useRef(null);
-
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  
   // load sidebar chats
   const loadChats = async () => {
     try {
@@ -65,22 +66,24 @@ export default function Chatbot() {
   }, [messages, loading]);
 
   const handleNewChat = () => {
-    setChatId(crypto.randomUUID());
-    setMessages([GREETING]);
-    setMessage("");
-  };
+  setChatId(crypto.randomUUID());
+  setMessages([GREETING]);
+  setMessage("");
+  setSidebarOpen(false);
+};
 
-  const openChat = async (id) => {
-    if (loading) return;
-    try {
-      const res = await fetch(`${API}/chats/${id}`, { headers: authHeaders(), credentials: "include" });
-      const rows = await res.json();
-      setChatId(id);
-      setMessages([GREETING, ...rows.map((r) => ({ role: r.role, content: r.content, vendors: r.vendors || [] }))]);
-    } catch {
-      /* ignore */
-    }
-  };
+const openChat = async (id) => {
+  if (loading) return;
+  try {
+    const res = await fetch(`${API}/chats/${id}`, { headers: authHeaders(), credentials: "include" });
+    const rows = await res.json();
+    setChatId(id);
+    setMessages([GREETING,...rows.map((r) => ({role: r.role,content: r.content,vendors: r.vendors || [],links: r.role === "assistant" && /invitations/i.test(r.content)? [{ label: "Open Invitations", to: "/Invitations" }]: [],})),]);
+    setSidebarOpen(false);
+  } catch {
+    /* ignore */
+  }
+};
 
   const handleSend = async (text = message) => {
     if (typeof text !== "string" || !text.trim() || loading) return;
@@ -102,7 +105,7 @@ export default function Chatbot() {
         }),
       });
       const data = await res.json();
-      setMessages([...next, { role: "assistant", content: data.reply, vendors: data.vendors || [] }]);
+      setMessages([...next, { role: "assistant", content: data.reply, vendors: data.vendors || [], links: data.links || [] }]);
       loadChats(); // refresh sidebar so the new chat appears
     } catch {
       setMessages([...next, { role: "assistant", content: "Connection problem, please try again." }]);
@@ -124,8 +127,11 @@ export default function Chatbot() {
         <h1 className="zoya-title">Chat with Zoya</h1>
 
         <div className="zoya-panel">
+        {sidebarOpen && (
+        <div className="zoya-backdrop" onClick={() => setSidebarOpen(false)} />
+        )}
           {/* Sidebar */}
-          <aside className="zoya-sidebar">
+          <aside className={`zoya-sidebar ${sidebarOpen ? "open" : ""}`}>
             <button className="zoya-new-chat" onClick={handleNewChat}>
               + New Chat
             </button>
@@ -156,16 +162,22 @@ export default function Chatbot() {
           <section className="zoya-chat-window">
             <div className="zoya-chat-header">
               <div className="zoya-chat-header-left">
+              <button className="zoya-icon-btn zoya-menu-btn"
+                       aria-label="Toggle chat list"
+                       aria-expanded={sidebarOpen}
+                       onClick={() => setSidebarOpen((o) => !o)} >
+                   ☰
+              </button>
                 <div className="zoya-bot-icon">✦</div>
                 <div>
                   <p className="zoya-bot-name">Zoya - Your Wedding Assistant</p>
                   <p className="zoya-bot-status">Online &amp; ready to help</p>
                 </div>
               </div>
-              <div className="zoya-chat-header-right">
+              {/* <div className="zoya-chat-header-right">
                 <button className="zoya-icon-btn" aria-label="Search">🔍</button>
                 <button className="zoya-icon-btn" aria-label="More options">⋮</button>
-              </div>
+              </div> */}
             </div>
 
             <div className="zoya-messages" ref={messagesRef}>
@@ -179,6 +191,15 @@ export default function Chatbot() {
                     {m.role === "assistant" && <div className="zoya-bot-icon small">✦</div>}
                     <div className="zoya-text">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                      {m.links?.length > 0 && (
+                        <div className="zoya-bubble-links">
+                        {m.links.map((l) => (
+                        <Link key={l.to} to={l.to} className="zoya-bubble-link">
+                         {l.label}
+                        </Link>
+                          ))}
+                      </div>
+                       )}
                     </div>
                   </div>
 
@@ -206,6 +227,7 @@ export default function Chatbot() {
                       ))}
                     </div>
                   )}
+                  
                 </React.Fragment>
               ))}
 
@@ -226,7 +248,7 @@ export default function Chatbot() {
             </div>
 
             <div className="zoya-input-bar">
-              <button className="zoya-icon-btn" aria-label="Attach">📎</button>
+              {/* <button className="zoya-icon-btn" aria-label="Attach">📎</button> */}
               <input
                 type="text"
                 placeholder="Ask Zoya anything about your wedding..."
@@ -249,14 +271,14 @@ export default function Chatbot() {
       </main>
 
       {/* Footer */}
-      {/* <footer className="zoya-footer">
+       <footer className="zoya-footer">
         <p>WeddingWala &copy; 2024 WeddingWala. Elegance in every tradition.</p>
         <div className="zoya-footer-links">
           <a href="#privacy">Privacy Policy</a>
           <a href="#terms">Terms of Service</a>
           <a href="#contact">Contact Us</a>
         </div>
-      </footer> */}
+      </footer> 
     </div>
   );
 }
