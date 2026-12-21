@@ -1,120 +1,84 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
-import coupleDp from '../../../assets/coupleDp.png';
+import React, { useState, useEffect } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import coupleDp from "../../../assets/coupleDp.png";
 import SearchModal from "./SearchModal";
 import "../LandingPage/LandingPage.css";
 
+const LINKS = [
+  { to: "/venue", label: "Venues" },
+  { to: "/catering", label: "Catering" },
+  { to: "/photography", label: "Photography" },
+  { to: "/decor", label: "Decor" },
+  { to: "/makeup", label: "Makeup" },
+  { to: "/car-rental", label: "Car Rental" },
+];
+
 const Navbar = () => {
-    return (
-        <>
-            <SearchModal />
-            <nav className="navbar navbar-expand-lg custom-navbar">
-                <div className="container">
-                    {/* Logo */}
-                    <a className="navbar-brand logo" href="#">
-                        WeddingHub
-                    </a>
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
 
-                    {/* Mobile Toggle */}
-                    <button
-                        className="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#navbarNav"
-                    >
-                        <span className="navbar-toggler-icon"></span>
-                    </button>
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
-                    {/* Nav Links */}
-                    <div className="collapse navbar-collapse" id="navbarNav">
-                        <ul className="navbar-nav mx-auto">
-                            <li className="nav-item">
-                                <NavLink
-                                    to="/venue"
-                                    className={({ isActive }) =>
-                                        "nav-link " + (isActive ? "active-link" : "")
-                                    }
-                                >
-                                    Venues
-                                </NavLink>
-                            </li>
+  return (
+    <>
+      <SearchModal />
 
-                            <li className="nav-item">
-                                <NavLink
-                                    to="/catering"
-                                    className={({ isActive }) =>
-                                        "nav-link " + (isActive ? "active-link" : "")
-                                    }
-                                >
-                                    Catering
-                                </NavLink>
-                            </li>
+      <nav className="navbar navbar-expand-lg custom-navbar">
+        <div className="container">
+          <Link className="navbar-brand logo" to="/">
+            Wedding<span>Hub</span>
+            <span>.</span>
+          </Link>
 
-                            <li className="nav-item">
-                                <NavLink
-                                    to="/photography"
-                                    className={({ isActive }) =>
-                                        "nav-link " + (isActive ? "active-link" : "")
-                                    }
-                                >
-                                    Photography
-                                </NavLink>
-                            </li>
+          <button
+            className={`navbar-toggler custom-toggler ${open ? "toggler-open" : ""}`}
+            type="button"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            aria-controls="navbarNav"
+            onClick={() => setOpen(!open)}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
 
-                            <li className="nav-item">
-                                <NavLink
-                                    to="/decor"
-                                    className={({ isActive }) =>
-                                        "nav-link " + (isActive ? "active-link" : "")
-                                    }
-                                >
-                                    Decor
-                                </NavLink>
-                            </li>
+          <div className={`collapse navbar-collapse ${open ? "show" : ""}`} id="navbarNav">
+            <ul className="navbar-nav mx-auto nav-menu">
+              {LINKS.map((item) => (
+                <li className="nav-item" key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `nav-link custom-nav-link ${isActive ? "active-link" : ""}`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
 
-                            <li className="nav-item">
-                                <NavLink
-                                    to="/makeup"
-                                    className={({ isActive }) =>
-                                        "nav-link " + (isActive ? "active-link" : "")
-                                    }
-                                >
-                                    Makeup
-                                </NavLink>
-                            </li>
+            <div className="nav-actions justify-content-center">
+              <button
+                className="search-btn"
+                type="button"
+                aria-label="Search"
+                data-bs-toggle="modal"
+                data-bs-target="#searchModal"
+              >
+                <i className="bi bi-search"></i>
+              </button>
 
-                            <li className="nav-item">
-                                <NavLink
-                                    to="/car-rental"
-                                    className={({ isActive }) =>
-                                        "nav-link " + (isActive ? "active-link" : "")
-                                    }
-                                >
-                                    Car Rental
-                                </NavLink>
-                            </li>
-                        </ul>
-
-                        {/* Right Side */}
-                        <div className="d-flex justify-content-around align-items-center gap-3">
-
-                            <i
-                                className="bi bi-search search-icon"
-                                data-bs-toggle="modal"
-                                data-bs-target="#searchModal"
-                            ></i>
-
-                            <SearchModal />
-
-                            <div className="">
-                                <img src={coupleDp} alt="Couple" className="img-fluid rounded-circle" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-        </>
-    );
+              <img src={coupleDp} alt="Couple" className="nav-avatar" />
+            </div>
+          </div>
+        </div>
+      </nav>
+    </>
+  );
 };
 
 export default Navbar;

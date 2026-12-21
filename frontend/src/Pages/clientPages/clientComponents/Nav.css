@@ -1,0 +1,291 @@
+
+/* =================================
+   WEDDINGHUB NAVBAR
+================================= */
+
+.custom-navbar {
+  background: #fffdf9;
+  padding: 14px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1050;
+  width: 100%;
+  border-bottom: 1px solid #eee5d8;
+  box-shadow: 0 4px 18px rgba(75, 20, 25, 0.045);
+}
+
+.navbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* LOGO */
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  color: #650d18 !important;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+  margin-right: 25px;
+}
+
+.logo span {
+  color: #bd9850;
+}
+
+.logo .logo-dot {
+  color: #650d18;
+}
+
+/* NAVIGATION LINKS */
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  background: #f8f3e9;
+  border: 1px solid #f0e7d7;
+  border-radius: 50px;
+}
+
+.custom-nav-link {
+  color: #51443b !important;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 17px !important;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  position: relative;
+  white-space: nowrap;
+}
+
+.custom-nav-link:hover {
+  color: #650d18 !important;
+  background: #fffaf0;
+}
+
+.custom-nav-link.active-link {
+  background: #650d18;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(101, 13, 24, 0.15);
+}
+
+/* RIGHT SIDE ACTIONS */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: 20px;
+}
+
+/* SEARCH BUTTON */
+
+.search-btn {
+  width: 39px;
+  height: 39px;
+  border: 1px solid #eee3d5;
+  border-radius: 50%;
+  background: #fffaf1;
+  color: #650d18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.search-btn:hover {
+  background: #650d18;
+  color: white;
+  border-color: #650d18;
+}
+
+/* LOGIN */
+
+.login-link {
+  color: #650d18;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+
+.login-link:hover {
+  color: #bd9850;
+}
+
+/* SIGN UP BUTTON */
+
+.signup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 22px;
+  background: #650d18;
+  color: white !important;
+  text-decoration: none;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(101, 13, 24, 0.15);
+}
+
+.signup-btn:hover {
+  background: #8a2631;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(101, 13, 24, 0.2);
+}
+
+.signup-btn i {
+  font-size: 13px;
+}
+
+/* MOBILE HAMBURGER */
+
+.custom-toggler {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #eadfce !important;
+  border-radius: 12px;
+  background: #faf5eb;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  box-shadow: none !important;
+}
+
+.custom-toggler span {
+  display: block;
+  width: 19px;
+  height: 2px;
+  background: #650d18;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+}
+
+/* Hamburger animation */
+
+.custom-toggler.toggler-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.custom-toggler.toggler-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.custom-toggler.toggler-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 991px) {
+
+  .custom-navbar {
+    padding: 13px 0;
+  }
+
+  .navbar-container {
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-size: 25px;
+    margin-right: 0;
+  }
+
+  .custom-toggler {
+    display: flex;
+  }
+
+  .navbar-collapse {
+    flex-basis: 100%;
+    width: 100%;
+    margin-top: 15px;
+    padding: 15px;
+    background: #fffaf1;
+    border: 1px solid #eee3d5;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(75, 20, 25, 0.08);
+  }
+
+  .nav-menu {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    margin: 0 0 15px 0 !important;
+  }
+
+  .custom-nav-link {
+    display: block;
+    padding: 13px 16px !important;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+
+  .custom-nav-link.active-link {
+    background: #650d18;
+    color: white !important;
+  }
+
+  .nav-actions {
+    margin: 0;
+    padding-top: 15px;
+    border-top: 1px solid #eadfce;
+    width: 100%;
+    display: flex;
+    gap: 12px;
+  }
+
+  .search-btn {
+    flex-shrink: 0;
+  }
+
+  .login-link {
+    padding: 10px 5px;
+  }
+
+  .signup-btn {
+    flex: 1;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+
+  .logo {
+    font-size: 23px;
+  }
+
+  .custom-toggler {
+    width: 40px;
+    height: 40px;
+  }
+
+  .nav-actions {
+    gap: 9px;
+  }
+
+  .signup-btn {
+    padding: 11px 15px;
+  }
+}
