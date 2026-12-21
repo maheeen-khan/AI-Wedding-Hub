@@ -1,4 +1,5 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
+import { toBlob } from "html-to-image";
 import "./Invitation.css";
 import FloralHeritageInvite from "./FloralHeritageInvite";
 import FloralWhiteInvite from "./FloralWhite";
@@ -8,16 +9,16 @@ import RoseGoldInvite from "./RoseGoldInvite";
 
 const invitationDesigns = [
   { id: "floral-heritage", name: "Floral Heritage", theme: "floral" },
-  { id: "floral-white",    name: "Floral White",    theme: "white"  },
-  { id: "golden-royale",   name: "Golden Royale",   theme: "gold"   },
-  { id: "midnight-blue",   name: "Midnight Blue",   theme: "navy"   },
-  { id: "rose-gold",       name: "Rose Gold",       theme: "rose"   },
+  { id: "floral-white", name: "Floral White", theme: "white" },
+  { id: "golden-royale", name: "Golden Royale", theme: "gold" },
+  { id: "midnight-blue", name: "Midnight Blue", theme: "navy" },
+  { id: "rose-gold", name: "Rose Gold", theme: "rose" },
 ];
 
 const eventTypeOptions = [
-  { value: "barat",      label: "Barat"      },
-  { value: "mehndi",     label: "Mehndi"     },
-  { value: "walima",     label: "Walima"     },
+  { value: "barat", label: "Barat" },
+  { value: "mehndi", label: "Mehndi" },
+  { value: "walima", label: "Walima" },
   { value: "engagement", label: "Engagement" },
 ];
 
@@ -25,29 +26,30 @@ const eventTypeOptions = [
 function InvitePreview({ designId, props }) {
   switch (designId) {
     case "floral-heritage": return <FloralHeritageInvite {...props} />;
-    case "floral-white":    return <FloralWhiteInvite    {...props} />;
-    case "golden-royale":   return <GoldenRoyaleInvite   {...props} />;
-    case "midnight-blue":   return <MidnightBlueInvite   {...props} />;
-    case "rose-gold":       return <RoseGoldInvite        {...props} />;
-    default:                return <FloralHeritageInvite {...props} />;
+    case "floral-white": return <FloralWhiteInvite    {...props} />;
+    case "golden-royale": return <GoldenRoyaleInvite   {...props} />;
+    case "midnight-blue": return <MidnightBlueInvite   {...props} />;
+    case "rose-gold": return <RoseGoldInvite        {...props} />;
+    default: return <FloralHeritageInvite {...props} />;
   }
 }
 
 export default function Invitation() {
   const [selectedDesign, setSelectedDesign] = useState(invitationDesigns[0].id);
-  const [guestFilter, setGuestFilter]       = useState("all");
-  const [guests, setGuests]                 = useState([]);
-  const [loadingGuests, setLoadingGuests]   = useState(true);
-  const [sendMethod, setSendMethod]         = useState("whatsapp");
-  const [sendStatus, setSendStatus]         = useState("");
+  const [guestFilter, setGuestFilter] = useState("all");
+  const [guests, setGuests] = useState([]);
+  const [loadingGuests, setLoadingGuests] = useState(true);
+  const [sendMethod, setSendMethod] = useState("whatsapp");
+  const [sendStatus, setSendStatus] = useState("");
+  const cardRef = useRef(null);
   const [form, setForm] = useState({
-    brideName:   "",
-    groomName:   "",
+    brideName: "",
+    groomName: "",
     weddingDate: "",
-    eventType:   "barat",
-    venueName:   "",
-    time:        "",
-    message:     "",
+    eventType: "barat",
+    venueName: "",
+    time: "",
+    message: "",
   });
 
   // Fetch guests from backend
@@ -61,11 +63,11 @@ export default function Invitation() {
             data.data.map(g => ({
               ...g,
               checked: true,
-              sent:    false,
-              opened:  false,
-              rsvp:    g.rsvp_status === "confirmed" ? "YES"
-                     : g.rsvp_status === "declined"  ? "NO"
-                     : null,
+              sent: false,
+              opened: false,
+              rsvp: g.rsvp_status === "confirmed" ? "YES"
+                : g.rsvp_status === "declined" ? "NO"
+                  : null,
             }))
           );
         }
@@ -84,10 +86,10 @@ export default function Invitation() {
   const invitationsToSend = guests.filter(g => g.checked).length;
 
   const rsvpStats = useMemo(() => ({
-    sent:      guests.filter(g => g.sent).length,
-    opened:    guests.filter(g => g.opened).length,
+    sent: guests.filter(g => g.sent).length,
+    opened: guests.filter(g => g.opened).length,
     confirmed: guests.filter(g => g.rsvp === "YES").length,
-    declined:  guests.filter(g => g.rsvp === "NO").length,
+    declined: guests.filter(g => g.rsvp === "NO").length,
   }), [guests]);
 
   const updateForm = (field, value) =>
@@ -112,16 +114,21 @@ export default function Invitation() {
     eventTypeOptions.find(e => e.value === form.eventType)?.label || "";
 
   const previewProps = {
-    brideName:      form.brideName  || "Bride",
-    groomName:      form.groomName  || "Groom",
-    ceremonyLabel:  `${eventLabel.toUpperCase()} CEREMONY`,
-    dateLabel:      formattedDate   || "Date TBD",
-    time:           form.time,
-    venueName:      form.venueName  || "Venue Name",
-    city:           "Karachi, Pakistan",
-    message:        form.message,
+    brideName: form.brideName || "Bride",
+    groomName: form.groomName || "Groom",
+    ceremonyLabel: `${eventLabel.toUpperCase()} CEREMONY`,
+    dateLabel: formattedDate || "Date TBD",
+    time: form.time,
+    venueName: form.venueName || "Venue Name",
+    city: "Karachi, Pakistan",
+    message: form.message,
   };
-
+  const toWhatsAppNumber = (phone = "") => {
+    const digits = String(phone).replace(/\D/g, "");      // remove spaces, dashes, +
+    if (digits.startsWith("92")) return digits;            // already 92...
+    if (digits.startsWith("0")) return "92" + digits.slice(1); // 0312... -> 92312...
+    return digits;
+  };
   const buildMessage = () => [
     "Bismillah-ir-Rahman-ir-Rahim",
     "",
@@ -134,25 +141,42 @@ export default function Invitation() {
     form.time || "",
     "",
     form.venueName || "",
-    form.message   || "",
+    form.message || "",
   ].filter(Boolean).join("\n");
+  const sendWhatsAppCards = async (selected) => {
+    setSendStatus("Sending...");
+    try {
+      const blob = await toBlob(cardRef.current, { pixelRatio: 3 });
+      const fd = new FormData();
+      fd.append("card", blob, "invite.png");
+      fd.append("numbers", JSON.stringify(selected.map(g => toWhatsAppNumber(g.phone))));
 
-  const handleSendAll = () => {
+      const res = await fetch("http://localhost:5000/api/invitations/send", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+
+      const okNumbers = data.results.filter(r => r.ok).map(r => r.to);
+      setGuests(prev => prev.map(g =>
+        okNumbers.includes(toWhatsAppNumber(g.phone)) ? { ...g, sent: true } : g));
+      const failed = data.results.find(r => !r.ok);
+      setSendStatus(`Sent ${okNumbers.length} of ${selected.length}.` +
+        (failed ? ` Error: ${failed.error}` : ""));
+    } catch (err) {
+      setSendStatus(`Failed: ${err.message}`);
+    }
+  };
+  const handleSendAll = (method = sendMethod) => {
     const selected = guests.filter(g => g.checked);
     if (!selected.length) {
       setSendStatus("Select at least one guest.");
       return;
     }
     const message = buildMessage();
-    if (sendMethod === "whatsapp") {
-      selected.forEach(guest => {
-        window.open(
-          `https://wa.me/${guest.phone}?text=${encodeURIComponent(message)}`,
-          "_blank"
-        );
-      });
+    if (method === "whatsapp") {
+      sendWhatsAppCards(selected);
+      return;
     } else {
-      const bcc     = selected.map(g => g.email).join(",");
+      const bcc = selected.map(g => g.email).join(",");
       const subject = encodeURIComponent(
         `You're Invited: ${form.brideName} & ${form.groomName}'s ${eventLabel}`
       );
@@ -160,7 +184,7 @@ export default function Invitation() {
         `mailto:?bcc=${bcc}&subject=${subject}&body=${encodeURIComponent(message)}`;
     }
     setGuests(prev => prev.map(g => g.checked ? { ...g, sent: true } : g));
-    setSendStatus(`Sent to ${selected.length} guest(s) via ${sendMethod}.`);
+    setSendStatus(`Sent to ${selected.length} guest(s) via ${method}.`);
   };
 
   return (
@@ -269,149 +293,149 @@ export default function Invitation() {
             {/* Live preview */}
             <section className="inv-card">
               <h2 className="inv-card-title">Live Preview</h2>
-              <div className="inv-live-preview-svg">
+              <div className="inv-live-preview-svg" ref={cardRef}>
                 <InvitePreview designId={selectedDesign} props={previewProps} />
               </div>
               <div className="inv-send-buttons">
                 <button className="inv-send-btn whatsapp"
-                  onClick={() => { setSendMethod("whatsapp"); handleSendAll(); }}>
+                  onClick={() => { setSendMethod("whatsapp"); handleSendAll("whatsapp"); }}>
                   📱 Send via WhatsApp
-                </button>
-                <button className="inv-send-btn email"
-                  onClick={() => { setSendMethod("email"); handleSendAll(); }}>
-                  ✉ Send via Email
-                </button>
-              </div>
-              {sendStatus && <p className="inv-send-status">{sendStatus}</p>}
-            </section>
-          </div>
-
-          {/* ── Right column ── */}
-          <div className="inv-right">
-
-            {/* Guest list */}
-            <section className="inv-card">
-              <div className="inv-send-to-header">
-                <h2 className="inv-card-title">Send To</h2>
-                <button className="inv-select-all" onClick={selectAll}>Select All</button>
-              </div>
-
-              <div className="inv-total-guests">
-                <span className="inv-total-count">{guests.length}</span>
-                <div>
-                  <p className="inv-total-label">Total Guests</p>
-                  <p className="inv-total-sub">From your guest list</p>
-                </div>
-              </div>
-
-              <div className="inv-radio-group">
-                {["all", "family", "friend"].map(f => (
-                  <label key={f}>
-                    <input type="radio" name="guestFilter"
-                      checked={guestFilter === f}
-                      onChange={() => setGuestFilter(f)} />
-                    {f === "all" ? "All Guests"
-                     : f === "family" ? "Family Only"
-                     : "Friends Only"}
-                  </label>
-                ))}
-              </div>
-
-              {loadingGuests ? (
-                <p style={{ fontSize: 13, color: "#8a7268" }}>Loading guests...</p>
-              ) : visibleGuests.length === 0 ? (
-                <p style={{ fontSize: 13, color: "#8a7268" }}>
-                  No guests found. Add guests from your Guest List page.
-                </p>
-              ) : (
-                <ul className="inv-guest-list">
-                  {visibleGuests.map(guest => (
-                    <li key={guest.id} className="inv-guest-item">
-                      <label className="inv-guest-checkbox">
-                        <input type="checkbox" checked={guest.checked}
-                          onChange={() => toggleGuest(guest.id)} />
-                        {guest.name}
-                      </label>
-                      <span className="inv-guest-relation">{guest.group_name}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {/* Send summary */}
-            <section className="inv-card">
-              <div className="inv-summary-row">
-                <span>Invitations to Send</span>
-                <span className="inv-summary-value">{invitationsToSend}</span>
-              </div>
-              <div className="inv-summary-row">
-                <span>Method Selected</span>
-                <span className="inv-summary-method">
-                  {sendMethod === "whatsapp" ? "📱 WhatsApp" : "✉ Email"}
-                </span>
-              </div>
-              <button className="inv-send-all-btn" onClick={handleSendAll}>
-                Send All Invitations
               </button>
-            </section>
-
-            {/* RSVP tracking */}
-            <section className="inv-card">
-              <h2 className="inv-card-title">RSVP Tracking</h2>
-              <div className="inv-rsvp-stats">
-                <div className="inv-stat sent">
-                  <p className="inv-stat-label">SENT</p>
-                  <p className="inv-stat-value">{rsvpStats.sent}</p>
-                </div>
-                <div className="inv-stat opened">
-                  <p className="inv-stat-label">OPENED</p>
-                  <p className="inv-stat-value">{rsvpStats.opened}</p>
-                </div>
-                <div className="inv-stat confirmed">
-                  <p className="inv-stat-label">CONFIRMED</p>
-                  <p className="inv-stat-value">{rsvpStats.confirmed}</p>
-                </div>
-                <div className="inv-stat declined">
-                  <p className="inv-stat-label">DECLINED</p>
-                  <p className="inv-stat-value">{rsvpStats.declined}</p>
-                </div>
-              </div>
-
-              <table className="inv-rsvp-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Status</th>
-                    <th>RSVP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guests.slice(0, 4).map(guest => (
-                    <tr key={guest.id}>
-                      <td>{guest.name}</td>
-                      <td>
-                        <span className={`inv-status-pill ${
-                          guest.opened ? "read" : guest.sent ? "sent" : ""
-                        }`}>
-                          {guest.opened ? "READ" : guest.sent ? "SENT" : "—"}
-                        </span>
-                      </td>
-                      <td>
-                        {guest.rsvp
-                          ? <span className={`inv-rsvp-pill ${guest.rsvp.toLowerCase()}`}>
-                              {guest.rsvp}
-                            </span>
-                          : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+              <button className="inv-send-btn email"
+               onClick={() => { setSendMethod("email"); handleSendAll("email"); }}
+>
+                ✉ Send via Email
+              </button>
           </div>
-        </div>
-      </main>
+          {sendStatus && <p className="inv-send-status">{sendStatus}</p>}
+        </section>
     </div>
+
+          {/* ── Right column ── */ }
+  <div className="inv-right">
+
+    {/* Guest list */}
+    <section className="inv-card">
+      <div className="inv-send-to-header">
+        <h2 className="inv-card-title">Send To</h2>
+        <button className="inv-select-all" onClick={selectAll}>Select All</button>
+      </div>
+
+      <div className="inv-total-guests">
+        <span className="inv-total-count">{guests.length}</span>
+        <div>
+          <p className="inv-total-label">Total Guests</p>
+          <p className="inv-total-sub">From your guest list</p>
+        </div>
+      </div>
+
+      <div className="inv-radio-group">
+        {["all", "family", "friend"].map(f => (
+          <label key={f}>
+            <input type="radio" name="guestFilter"
+              checked={guestFilter === f}
+              onChange={() => setGuestFilter(f)} />
+            {f === "all" ? "All Guests"
+              : f === "family" ? "Family Only"
+                : "Friends Only"}
+          </label>
+        ))}
+      </div>
+
+      {loadingGuests ? (
+        <p style={{ fontSize: 13, color: "#8a7268" }}>Loading guests...</p>
+      ) : visibleGuests.length === 0 ? (
+        <p style={{ fontSize: 13, color: "#8a7268" }}>
+          No guests found. Add guests from your Guest List page.
+        </p>
+      ) : (
+        <ul className="inv-guest-list">
+          {visibleGuests.map(guest => (
+            <li key={guest.id} className="inv-guest-item">
+              <label className="inv-guest-checkbox">
+                <input type="checkbox" checked={guest.checked}
+                  onChange={() => toggleGuest(guest.id)} />
+                {guest.name}
+              </label>
+              <span className="inv-guest-relation">{guest.group_name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    {/* Send summary */}
+    <section className="inv-card">
+      <div className="inv-summary-row">
+        <span>Invitations to Send</span>
+        <span className="inv-summary-value">{invitationsToSend}</span>
+      </div>
+      <div className="inv-summary-row">
+        <span>Method Selected</span>
+        <span className="inv-summary-method">
+          {sendMethod === "whatsapp" ? "📱 WhatsApp" : "✉ Email"}
+        </span>
+      </div>
+      <button className="inv-send-all-btn" onClick={handleSendAll}>
+        Send All Invitations
+      </button>
+    </section>
+
+    {/* RSVP tracking */}
+    <section className="inv-card">
+      <h2 className="inv-card-title">RSVP Tracking</h2>
+      <div className="inv-rsvp-stats">
+        <div className="inv-stat sent">
+          <p className="inv-stat-label">SENT</p>
+          <p className="inv-stat-value">{rsvpStats.sent}</p>
+        </div>
+        <div className="inv-stat opened">
+          <p className="inv-stat-label">OPENED</p>
+          <p className="inv-stat-value">{rsvpStats.opened}</p>
+        </div>
+        <div className="inv-stat confirmed">
+          <p className="inv-stat-label">CONFIRMED</p>
+          <p className="inv-stat-value">{rsvpStats.confirmed}</p>
+        </div>
+        <div className="inv-stat declined">
+          <p className="inv-stat-label">DECLINED</p>
+          <p className="inv-stat-value">{rsvpStats.declined}</p>
+        </div>
+      </div>
+
+      <table className="inv-rsvp-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>RSVP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {guests.slice(0, 4).map(guest => (
+            <tr key={guest.id}>
+              <td>{guest.name}</td>
+              <td>
+                <span className={`inv-status-pill ${guest.opened ? "read" : guest.sent ? "sent" : ""
+                  }`}>
+                  {guest.opened ? "READ" : guest.sent ? "SENT" : "—"}
+                </span>
+              </td>
+              <td>
+                {guest.rsvp
+                  ? <span className={`inv-rsvp-pill ${guest.rsvp.toLowerCase()}`}>
+                    {guest.rsvp}
+                  </span>
+                  : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+        </div >
+      </main >
+    </div >
   );
 }
