@@ -257,20 +257,28 @@
 .inv-live-preview-svg {
   width: 100%;
   max-width: 320px;
-  margin: 0 auto;
   aspect-ratio: 380 / 540;
+  margin: 0 auto;
   border-radius: 6px;
-  overflow: hidden;
   box-shadow: 0 8px 24px rgba(58, 15, 26, 0.25);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.inv-live-preview {
-  border: 1px solid #e3cdbc;
-  border-radius: 10px;
-  padding: 32px 24px;
-  text-align: center;
-  background: #fffaf3;
-  position: relative;
+/* If the invitation is rendered as SVG */
+.inv-live-preview-svg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+.inv-live-preview-svg .inv-live-preview {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  margin: 0;
 }
 
 .inv-live-preview::before,
@@ -460,8 +468,17 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 220px;
+  max-height: 443px;
   overflow-y: auto;
+}
+.inv-right > .inv-card:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-right > .inv-card:nth-child(2) .inv-guest-list {
+  flex: 1;
+  min-height: 0;
 }
 
 .inv-guest-item {
@@ -649,6 +666,162 @@
 
 .inv-detailed-report:hover {
   text-decoration: underline;
+}
+
+
+/* Guest Management */
+
+.inv-add-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.inv-guest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inv-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.inv-form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #610000;
+}
+
+.inv-form-group input,
+.inv-form-group select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e8d9d0;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  color: #3d302c;
+  box-sizing: border-box;
+}
+
+.inv-form-group input:focus,
+.inv-form-group select:focus {
+  border-color: #8a293c;
+}
+
+.inv-add-guest-btn {
+  padding: 12px;
+  background: #791f32;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inv-add-guest-btn:hover {
+  background: #610000;
+}
+
+.inv-guest-message {
+  font-size: 13px;
+  color: #791f32;
+  margin: 0;
+}
+
+.inv-csv-section {
+  border-top: 1px solid #eee1d9;
+  padding-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.inv-csv-section h3 {
+  font-size: 14px;
+  color: #610000;
+  margin: 0 0 5px;
+}
+
+.inv-csv-section p {
+  font-size: 12px;
+  color: #8a7268;
+  margin: 0;
+}
+
+.inv-csv-btn {
+  background: #f8eee7;
+  color: #791f32;
+  border: 1px solid #e8d9d0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inv-csv-btn:hover {
+  background: #f0dfd4;
+}
+
+@media (max-width: 480px) {
+  .inv-csv-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .inv-csv-btn {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
+.inv-imported-file {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  margin-top: 8px;
+  border: 1px solid #982929;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.inv-imported-file span {
+  font-size: 14px;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+
+.inv-imported-file button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #d33;
+  font-size: 23px;
+  cursor: pointer;
+}
+.inv-guest-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.inv-guest-phone {
+  font-size: 12px;
+  color: #616161;
+  white-space: nowrap;
 }
 
 /* Responsive */
