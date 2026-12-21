@@ -14,6 +14,12 @@ import path from "path";
 import { fileURLToPath } from "url";
 import guestRoutes from './Routes/guestRoutes.mjs';
 
+import pkg from 'whatsapp-web.js';
+import qrcode from 'qrcode-terminal';
+import multer from 'multer';
+
+const { Client, LocalAuth, MessageMedia } = pkg;
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
@@ -38,7 +44,42 @@ app.use('/api/events', eventRoutes);
 app.use("/api/vendors/dashboard", bookingRoutes);
 app.use('/api/vendors', vendorRoutes);
 app.use('/api/guests', guestRoutes);
+// ----- WhatsApp invitations -----
 
+const inviteUpload = multer();
+
+const wa = new Client({ authStrategy: new LocalAuth() });
+let waReady = false;
+
+wa.on("qr", qr => qrcode.generate(qr, { small: true }));
+wa.on("ready", () => { waReady = true; console.log("WhatsApp ready"); });
+wa.on("disconnected", () => { waReady = false; });
+wa.initialize().catch(err => console.error("WhatsApp failed to start:", err.message));
+
+app.post("/api/invitations/send", inviteUpload.single("card"), async (req, res) => {
+  if (!waReady) return res.json({ success: false, error: "WhatsApp not connected yet" });
+
+  try {
+    const media = new MessageMedia("image/png", req.file.buffer.toString("base64"), "invite.png");
+    const results = [];
+
+    for (const to of JSON.parse(req.body.numbers)) {
+      try {
+        const id = await wa.getNumberId(to);
+        if (!id) throw new Error("Number not on WhatsApp");
+        await wa.sendMessage(id._serialized, media);
+        results.push({ to, ok: true });
+      } catch (e) {
+        results.push({ to, ok: false, error: e.message });
+      }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    res.json({ success: true, results });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+// ----- end WhatsApp -----
 app.use("/api/bookings", clientBookingRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api", chatRoutes);

@@ -630,9 +630,12 @@ export default function Invitation() {
               {sendStatus && <p className="inv-send-status text-center">{sendStatus}</p>}
             </section>
           </div>
+          {sendStatus && <p className="inv-send-status">{sendStatus}</p>}
+        </section>
+    </div>
 
-          {/* ── Right column ── */}
-          <div className="inv-right">
+          {/* ── Right column ── */ }
+  <div className="inv-right">
 
 
             {/* ── Add Guest Manually ── */}
@@ -806,7 +809,53 @@ export default function Invitation() {
             </section>
           </div>
         </div>
-      </main>
-    </div>
+        <div className="inv-stat opened">
+          <p className="inv-stat-label">OPENED</p>
+          <p className="inv-stat-value">{rsvpStats.opened}</p>
+        </div>
+        <div className="inv-stat confirmed">
+          <p className="inv-stat-label">CONFIRMED</p>
+          <p className="inv-stat-value">{rsvpStats.confirmed}</p>
+        </div>
+        <div className="inv-stat declined">
+          <p className="inv-stat-label">DECLINED</p>
+          <p className="inv-stat-value">{rsvpStats.declined}</p>
+        </div>
+      </div>
+
+      <table className="inv-rsvp-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>RSVP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {guests.slice(0, 4).map(guest => (
+            <tr key={guest.id}>
+              <td>{guest.name}</td>
+              <td>
+                <span className={`inv-status-pill ${guest.opened ? "read" : guest.sent ? "sent" : ""
+                  }`}>
+                  {guest.opened ? "READ" : guest.sent ? "SENT" : "—"}
+                </span>
+              </td>
+              <td>
+                {guest.rsvp
+                  ? <span className={`inv-rsvp-pill ${guest.rsvp.toLowerCase()}`}>
+                    {guest.rsvp}
+                  </span>
+                  : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+        </div >
+      </main >
+    </div >
   );
 }
