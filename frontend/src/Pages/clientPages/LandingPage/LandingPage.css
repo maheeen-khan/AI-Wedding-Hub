@@ -130,6 +130,22 @@ body {
 }
 .custom-navbar .search-btn:hover { background: var(--gold); color: var(--wine); }
 
+.login-btn{
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 50px;
+  background: transparent;
+  color: var(--ivory);
+  font-weight: 600;
+  text-decoration: none;
+}
+.login-btn:hover {
+   color: var(--gold-light); 
+   box-shadow: 0 8px 18px rgba(227, 188, 92, 0.45);
+  }
 .custom-navbar .login-link {
   color: var(--ivory);
   font-weight: 600;
@@ -153,7 +169,6 @@ body {
 }
 .custom-navbar .signup-btn:hover {
   color: var(--wine);
-  transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(227, 188, 92, 0.45);
 }
 
@@ -422,25 +437,25 @@ body {
   /* margin-bottom: 32px; */
   letter-spacing: 0.01em;
 }
-
 .services-grid {
-  /* display: grid; */
-  /* grid-template-columns: repeat(4, 1fr); */
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 18px;
+  padding: 0 15px;
 }
 
 .service-card {
   position: relative;
+  flex: 0 0 calc((100% - 36px) / 3);
   border-radius: var(--radius);
   overflow: hidden;
   aspect-ratio: 1 / 0.85;
   cursor: pointer;
   box-shadow: var(--shadow);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
+  height: 40vh;
 }
 
 .service-card:hover {
@@ -980,6 +995,152 @@ body {
   height: 18px;
 }
 
+/* Vendors Dropdown */
+.vendor-dropdown {
+  position: relative;
+}
+
+.vendor-dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.vendor-dropdown-toggle i {
+  font-size: 11px;
+}
+
+/* Dropdown Menu */
+
+.vendor-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.vendor-dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.vendor-dropdown-toggle i {
+  font-size: 11px;
+  color: #C9A44C;
+  transition: transform 0.3s ease;
+}
+
+.vendor-dropdown-toggle:hover {
+  color: #C9A44C;
+}
+
+/* Dropdown container */
+.vendor-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  padding: 10px;
+  margin-top: 12px;
+  list-style: none;
+  background: #FFFAF5;
+  border: 1px solid rgba(201, 164, 76, 0.55);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(128, 0, 32, 0.14);
+  z-index: 1050;
+  animation: vendorDropdownFade 0.25s ease;
+}
+
+/* Small gold decorative line */
+.vendor-dropdown-menu::before {
+  content: "";
+  display: block;
+  width: 65px;
+  height: 3px;
+  background: #C9A44C;
+  border-radius: 10px;
+  margin: 2px auto 8px;
+}
+
+/* Dropdown items */
+.vendor-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 11px 14px;
+  margin: 3px 0;
+  color: #800020;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+/* Hover effect */
+.vendor-dropdown-item:hover {
+  background: #800020;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(128, 0, 32, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Active item */
+.vendor-dropdown-item.active {
+  background: #800020;
+  color: #ffffff;
+  font-weight: 600;
+  border-left: 3px solid #C9A44C;
+}
+
+/* Dropdown animation */
+@keyframes vendorDropdownFade {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Mobile Dropdown */
+@media (max-width: 991px) {
+.vendor-dropdown {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .vendor-dropdown-toggle {
+    justify-content: center;
+    padding: 8px 16px;
+  }
+
+  .vendor-dropdown-menu {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: 250px;
+    margin: 8px auto 12px !important;
+    box-shadow: 0 6px 20px rgba(128, 0, 32, 0.10);
+  }
+
+  .vendor-dropdown-item {
+    padding: 12px;
+  }
+
+}
  
 
 
@@ -1384,6 +1545,10 @@ body {
 
   .landing-page h5 {
     font-size: 1rem;
+  }
+
+  .service-card {
+    flex: 0 0 calc((100% - 18px) / 1);
   }
 
 }

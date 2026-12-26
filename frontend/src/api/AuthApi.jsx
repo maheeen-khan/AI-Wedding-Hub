@@ -4,6 +4,40 @@ const API = axios.create({
   baseURL: "http://localhost:5000/api",
 });
 
+// Automatically attach JWT to API requests
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Get currently logged-in user
+export const getCurrentUser = async () => {
+  try {
+    const response = await API.get("/auth/me");
+
+    return {
+      success: true,
+      data: response.data,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message:
+        error.response?.data?.message ||
+        "Unable to retrieve user information.",
+    };
+  }
+};
+
+
 export const signupUser = async (userData) => {
   try {
     const response = await API.post("/auth/signup", userData);
@@ -142,3 +176,5 @@ export const loginUser = async (userData) => {
     };
   }
 };
+
+export { API };

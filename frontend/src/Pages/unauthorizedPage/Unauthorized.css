@@ -1,0 +1,120 @@
+.unauthorized-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: #fffaf5;
+}
+
+.unauthorized-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 55px 40px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(92, 20, 38, 0.10);
+  border: 1px solid #f0e3d2;
+}
+
+.unauthorized-icon {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #fff7e6;
+  border: 2px solid #c9a44c;
+}
+
+.unauthorized-icon span {
+  font-size: 32px;
+  font-weight: 700;
+  color: #800020;
+}
+
+.unauthorized-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #b08d3e;
+  margin-bottom: 12px;
+}
+
+.unauthorized-card h1 {
+  font-size: 32px;
+  color: #800020;
+  margin-bottom: 15px;
+}
+
+.unauthorized-description {
+  color: #777;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+.unauthorized-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.unauthorized-actions button {
+  padding: 13px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.unauthorized-primary {
+  background: #800020;
+  color: white;
+  border: 1px solid #800020;
+}
+
+.unauthorized-primary:hover {
+  background: #600018;
+  border-color: #600018;
+}
+
+.unauthorized-secondary {
+  background: white;
+  color: #800020;
+  border: 1px solid #c9a44c;
+}
+
+.unauthorized-secondary:hover {
+  background: #fff7e6;
+  border-color: #b08d3e;
+}
+
+.unauthorized-footer {
+  margin-top: 35px;
+  font-size: 12px;
+  color: #999;
+}
+
+@media (max-width: 480px) {
+  .unauthorized-card {
+    padding: 40px 22px;
+  }
+
+  .unauthorized-card h1 {
+    font-size: 26px;
+  }
+
+  .unauthorized-actions {
+    flex-direction: column;
+  }
+
+  .unauthorized-actions button {
+    width: 100%;
+  }
+}
