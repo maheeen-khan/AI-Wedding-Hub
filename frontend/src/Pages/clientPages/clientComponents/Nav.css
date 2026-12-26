@@ -24,7 +24,7 @@
 
 .logo {
   font-family: Georgia, serif;
-  font-size: 27px;
+  font-size: 17px !important;
   font-weight: 700;
   color: #650d18 !important;
   letter-spacing: -0.8px;
@@ -34,10 +34,6 @@
 
 .logo span {
   color: #bd9850;
-}
-
-.logo .logo-dot {
-  color: #650d18;
 }
 
 /* NAVIGATION LINKS */
