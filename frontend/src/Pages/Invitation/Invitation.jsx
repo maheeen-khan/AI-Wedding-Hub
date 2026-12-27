@@ -72,7 +72,7 @@ const normalizeGuests = (list = []) =>
     opened: false,
     rsvp:
       g.rsvp_status === "confirmed" ? "YES" :
-      g.rsvp_status === "declined" ? "NO" : null,
+        g.rsvp_status === "declined" ? "NO" : null,
   }));
 
 export default function Invitation() {
@@ -95,6 +95,7 @@ export default function Invitation() {
   // WhatsApp connection (handled by the backend)
   const [waState, setWaState] = useState({ status: "disconnected", qr: null, error: null });
   const waReady = waState.status === "ready";
+  const [linking, setLinking] = useState(false);
 
   // Manual Guest Entry & CSV Import
   const [guestName, setGuestName] = useState("");
@@ -479,19 +480,51 @@ export default function Invitation() {
   };
 
   // Main button: sends to every selected guest who has not been sent yet
-  const handleSendAll = () => {
-    if (!waReady) {
-      setSendStatus(
-        "Connect WhatsApp (scan the QR code in the WhatsApp card) to send automatically, or use the Send button next to each guest."
-      );
-      return;
+  // Starts WhatsApp and waits until the QR is scanned
+  const waitForWhatsApp = async () => {
+    let path = "connect";
+    let method = "POST";
+    const deadline = Date.now() + 2 * 60 * 1000;
+
+    while (Date.now() < deadline) {
+      const res = await fetch(`${WA_API}/${path}`, { method, headers: authHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Could not connect WhatsApp.");
+
+      setWaState({ status: data.status, qr: data.qr, error: data.error });
+      if (data.status === "ready") return;
+      if (data.status === "error" || data.status === "disconnected") {
+        throw new Error(data.error || "WhatsApp disconnected. Please try again.");
+      }
+
+      path = "status";
+      method = "GET";
+      await sleep(2000);
     }
+    throw new Error("QR was not scanned in time. Click Send again.");
+  };
+
+  const handleSendAll = async () => {
+    if (linking || sending || !validateInvitation()) return;
+
     const selected = guests.filter((g) => g.checked && !g.sent);
     if (!selected.length) {
       setSendStatus("All selected guests have already been sent an invitation.");
       return;
     }
-    sendAutomatically(selected);
+
+    setLinking(true);
+    setSendStatus("Connecting to WhatsApp...");
+    try {
+      await waitForWhatsApp();
+    } catch (err) {
+      setSendStatus(err.message);
+      return;
+    } finally {
+      setLinking(false);
+    }
+
+    await sendAutomatically(selected);
   };
 
   // Download the card, or open the phone's share sheet
@@ -627,16 +660,16 @@ export default function Invitation() {
               <div className="inv-live-preview-svg" ref={invitationRef}>
                 <InvitePreview designId={selectedDesign} props={previewProps} />
               </div>
-              
+
               {sendStatus && <p className="inv-send-status text-center">{sendStatus}</p>}
             </section>
           </div>
 
           {/* ── Right column ── */}
           <div className="inv-right">
-            
-              
-       
+
+
+
 
             {/* Add Guest Manually */}
             <section className="inv-card inv-add-guest">
@@ -770,7 +803,7 @@ export default function Invitation() {
 
                       <div className="inv-guest-actions">
                         <span className="inv-guest-relation">{guest.group_name}</span>
-                        
+
                       </div>
                     </li>
                   ))}
@@ -790,13 +823,28 @@ export default function Invitation() {
                   📱 WhatsApp {waReady ? "(automatic)" : "(manual)"}
                 </span>
               </div>
-              <button className="inv-send-all-btn" onClick={handleSendAll} disabled={sending}>
+              <button
+                className="inv-send-all-btn"
+                onClick={handleSendAll}
+                disabled={sending || linking}
+              >
                 {sending
                   ? "Sending..."
-                  : remainingCount > 0
-                    ? `Send Invitations (${remainingCount} left)`
-                    : "All Invitations Sent ✓"}
+                  : linking
+                    ? "Waiting for WhatsApp..."
+                    : remainingCount > 0
+                      ? `Send Invitations (${remainingCount} left)`
+                      : "All Invitations Sent ✓"}
               </button>
+
+              {waState.status === "qr" && waState.qr && (
+                <div style={{ textAlign: "center" }}>
+                  <img src={waState.qr} alt="WhatsApp QR code" width={240} />
+                  <p>WhatsApp → Linked devices → Link a device</p>
+                </div>
+              )}
+
+              {sendStatus && <p className="inv-send-status">{sendStatus}</p>}
             </section>
           </div>
         </div>
