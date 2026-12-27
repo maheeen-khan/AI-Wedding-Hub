@@ -14,8 +14,8 @@ export default function Navbar({ onMenuClick }) {
         </button>
         <h2 className="page-title">Vendor Dashboard</h2>
         <div className="navbar-right">
-          <button className="icon-btn" aria-label="Search">🔍</button>
-          <button className="icon-btn" aria-label="Notifications">🔔</button>
+          {/* <button className="icon-btn" aria-label="Search">🔍</button>
+          <button className="icon-btn" aria-label="Notifications">🔔</button> */}
           <div className="nav-avatar">RC</div>
         </div>
       </div>

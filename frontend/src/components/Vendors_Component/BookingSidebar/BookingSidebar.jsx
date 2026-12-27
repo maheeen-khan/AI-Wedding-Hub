@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Calendar,
   Users2,
@@ -8,7 +9,33 @@ import {
 } from "lucide-react";
 import "./BookingSidebar.css";
 
-export default function BookingSidebar({ booking, onBookNow }) {
+export default function BookingSidebar({ booking, onBookNow ,vendorId}) {
+  const navigate = useNavigate();
+  const [openingChat, setOpeningChat] = useState(false);
+
+  const openChat = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return alert("Please log in to chat.");
+
+    setOpeningChat(true);
+    try {
+      const res = await fetch("http://localhost:5000/api/chat/conversations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ vendor_id: vendorId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Could not open chat");
+      navigate(`/client/messages?c=${data.id}`);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setOpeningChat(false);
+    }
+  };
   const [values, setValues] = useState({
     eventType: "",
     eventDate: "",
@@ -129,7 +156,15 @@ export default function BookingSidebar({ booking, onBookNow }) {
           <MessageCircle size={16} />
           WhatsApp Inquiry
         </a>
-
+        <button
+           type="button"
+           className="vp-booking__secondary-outline-btn"
+           onClick={openChat}
+          disabled={openingChat}
+          >
+          <MessageCircle size={16} />
+          {openingChat ? "Opening..." : "Chat with Vendor"}
+        </button>
         {/* Cancellation Note */}
         <p className="vp-booking__note">
           <ShieldCheck size={14} />

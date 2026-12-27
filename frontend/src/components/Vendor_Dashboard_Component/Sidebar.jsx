@@ -4,10 +4,10 @@ import "./Sidebar.css";
 
 const navItems = [
   { label: "Dashboard", icon: "▪", path: "/vendor_dashboard" },
-  { label: "My Bookings", icon: "▪", path: "/vendor-requests" },
-  { label: "Messages", icon: "▪", path: "/vendor-messages" },
-  { label: "Payments", icon: "▪", path: "/vendor-payments" },
-  { label: "Reviews", icon: "▪", path: "/vendor-reviews" },
+  { label: "My Bookings", icon: "▪", path: "/vendor_requests" },
+  { label: "Messages", icon: "▪", path: "/vendor_messages" },
+  { label: "Payments", icon: "▪", path: "/vendor_payments" },
+  { label: "Reviews", icon: "▪", path: "/vendor_reviews" },
 ];
 
 const initials = (name = "") =>

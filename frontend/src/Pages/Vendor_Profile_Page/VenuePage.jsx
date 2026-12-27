@@ -87,7 +87,7 @@ export default function VenuePage() {
     rating: r.rating,
     comment: r.comment,
   }));
-
+ 
   return (
     <div className="vp-page">
       <Navbar breadcrumbLabel="Wedding Venues" breadcrumbHref="/venue" />
@@ -113,10 +113,11 @@ export default function VenuePage() {
               <AmenitiesSection amenities={vendor.amenities} />
             )}
           </div>
-
+            
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
-              <BookingSidebar booking={booking} onBookNow={handleBookNow} />
+              
+              <BookingSidebar booking={booking} onBookNow={handleBookNow}  vendorId={vendor.id} />
             </div>
           </div>
         </div>

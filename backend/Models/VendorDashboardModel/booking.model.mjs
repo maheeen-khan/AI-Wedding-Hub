@@ -1,4 +1,4 @@
-import pool from "../DB/dbConnection.mjs";
+import pool from "../../DB/dbConnection.mjs";
 
 export async function getDashboardStats(vendorId) {
   const [[totals]] = await pool.query(

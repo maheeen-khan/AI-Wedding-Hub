@@ -5,7 +5,7 @@ import {
   getPendingRequests,
   getConfirmedBookings,
   updateBookingStatus,
-} from "../Models/booking.model.mjs";
+} from "../Models/VendorDashboardModel/booking.model.mjs";
 
 async function resolveVendorId(req, res) {
   const vendor = await findVendorByUserId(req.user.id);

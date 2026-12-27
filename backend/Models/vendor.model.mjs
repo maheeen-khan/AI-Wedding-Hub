@@ -162,12 +162,12 @@ export const getVendorFaqs = async (vendorId) => {
 
 
 //-------------------------------------------post vendor api------------------------------------------------------------------------
-import pool from "../DB/dbConnection.mjs";
+
 
 /* ---------- core vendor ---------- */
 
 export async function findVendorByUserId(userId) {
-  const [rows] = await pool.query(
+  const [rows] = await db.query(
     "SELECT * FROM vendors WHERE user_id = ? LIMIT 1",
     [userId]
   );
@@ -175,7 +175,7 @@ export async function findVendorByUserId(userId) {
 }
 
 export async function createVendor(userId, data) {
-  const [result] = await pool.query(
+  const [result] = await db.query(
     `INSERT INTO vendors
       (user_id, name, category, location, city, about, price_min, price_max, price_label)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -195,7 +195,7 @@ export async function createVendor(userId, data) {
 }
 
 export async function updateVendor(vendorId, data) {
-  await pool.query(
+  await db.query(
     `UPDATE vendors SET
       name = ?, category = ?, location = ?, city = ?, about = ?,
       price_min = ?, price_max = ?, price_label = ?
@@ -217,7 +217,7 @@ export async function updateVendor(vendorId, data) {
 /* ---------- category detail upserts ---------- */
 
 export async function upsertVenueDetails(vendorId, data) {
-  await pool.query(
+  await db.query(
     `INSERT INTO venue_details (vendor_id, venue_type, capacity_min, capacity_max, parking_slots, catering_policy)
      VALUES (?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
@@ -238,7 +238,7 @@ export async function upsertVenueDetails(vendorId, data) {
 }
 
 export async function upsertCateringDetails(vendorId, data) {
-  await pool.query(
+  await db.query(
     `INSERT INTO catering_details (vendor_id, min_pax, service_type, buffet_live, staffing_notice)
      VALUES (?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
@@ -257,7 +257,7 @@ export async function upsertCateringDetails(vendorId, data) {
 }
 
 export async function upsertPhotographyDetails(vendorId, data) {
-  await pool.query(
+  await db.query(
     `INSERT INTO photography_details (vendor_id, coverage_type, delivery_days, team_size, equipment)
      VALUES (?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
@@ -276,7 +276,7 @@ export async function upsertPhotographyDetails(vendorId, data) {
 }
 
 export async function upsertDecorDetails(vendorId, data) {
-  await pool.query(
+  await db.query(
     `INSERT INTO decor_details (vendor_id, decor_type, theme)
      VALUES (?, ?, ?)
      ON DUPLICATE KEY UPDATE
@@ -287,7 +287,7 @@ export async function upsertDecorDetails(vendorId, data) {
 }
 
 export async function upsertMakeupDetails(vendorId, data) {
-  await pool.query(
+  await db.query(
     `INSERT INTO makeup_details (vendor_id, artist_type, experience_years)
      VALUES (?, ?, ?)
      ON DUPLICATE KEY UPDATE
@@ -298,7 +298,7 @@ export async function upsertMakeupDetails(vendorId, data) {
 }
 
 export async function upsertCarRentalDetails(vendorId, data) {
-  await pool.query(
+  await db.query(
     `INSERT INTO car_rental_details (vendor_id, car_model, car_type, fuel_type, with_driver)
      VALUES (?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
@@ -319,15 +319,15 @@ export async function upsertCarRentalDetails(vendorId, data) {
 /* ---------- amenities / packages / addons (replace-all pattern) ---------- */
 
 export async function replaceAmenities(vendorId, amenities = []) {
-  await pool.query("DELETE FROM vendor_amenities WHERE vendor_id = ?", [vendorId]);
+  await db.query("DELETE FROM vendor_amenities WHERE vendor_id = ?", [vendorId]);
   if (amenities.length === 0) return;
 
   const values = amenities.map((a) => [vendorId, a]);
-  await pool.query("INSERT INTO vendor_amenities (vendor_id, amenity) VALUES ?", [values]);
+  await db.query("INSERT INTO vendor_amenities (vendor_id, amenity) VALUES ?", [values]);
 }
 
 export async function replaceMenuPackages(vendorId, packages = []) {
-  await pool.query("DELETE FROM menu_packages WHERE vendor_id = ?", [vendorId]);
+  await db.query("DELETE FROM menu_packages WHERE vendor_id = ?", [vendorId]);
   if (packages.length === 0) return;
 
   const values = packages.map((p, i) => [
@@ -338,24 +338,24 @@ export async function replaceMenuPackages(vendorId, packages = []) {
     !!p.is_highlighted,
     i,
   ]);
-  await pool.query(
+  await db.query(
     "INSERT INTO menu_packages (vendor_id, name, profile, price, is_highlighted, sort_order) VALUES ?",
     [values]
   );
 }
 
 export async function replaceEventAddons(vendorId, addons = []) {
-  await pool.query("DELETE FROM event_addons WHERE vendor_id = ?", [vendorId]);
+  await db.query("DELETE FROM event_addons WHERE vendor_id = ?", [vendorId]);
   if (addons.length === 0) return;
 
   const values = addons.map((a) => [vendorId, a.addon_name, a.price || null]);
-  await pool.query("INSERT INTO event_addons (vendor_id, addon_name, price) VALUES ?", [values]);
+  await db.query("INSERT INTO event_addons (vendor_id, addon_name, price) VALUES ?", [values]);
 }
 
 /* ---------- images ---------- */
 
 export async function replaceVendorImages(vendorId, coverPath, galleryPaths = []) {
-  await pool.query("DELETE FROM vendor_images WHERE vendor_id = ?", [vendorId]);
+  await db.query("DELETE FROM vendor_images WHERE vendor_id = ?", [vendorId]);
 
   const rows = [];
   if (coverPath) rows.push([vendorId, coverPath, true, 0]);
@@ -363,7 +363,7 @@ export async function replaceVendorImages(vendorId, coverPath, galleryPaths = []
 
   if (rows.length === 0) return;
 
-  await pool.query(
+  await db.query(
     "INSERT INTO vendor_images (vendor_id, image_url, is_main, sort_order) VALUES ?",
     [rows]
   );
@@ -381,7 +381,7 @@ const detailJoins = {
 };
 
 export async function getFullProfile(userId) {
-  const [vendorRows] = await pool.query(
+  const [vendorRows] = await db.query(
     "SELECT * FROM vendors WHERE user_id = ? LIMIT 1",
     [userId]
   );
@@ -392,7 +392,7 @@ export async function getFullProfile(userId) {
   let fullVendor = vendor;
 
   if (join) {
-    const [rows] = await pool.query(
+    const [rows] = await db.query(
       `SELECT v.*, ${join.cols}
        FROM vendors v
        LEFT JOIN ${join.table} ${join.alias} ON ${join.alias}.vendor_id = v.id
@@ -403,19 +403,19 @@ export async function getFullProfile(userId) {
     fullVendor = rows[0] || vendor;
   }
 
-  const [images] = await pool.query(
+  const [images] = await db.query(
     "SELECT image_url, is_main FROM vendor_images WHERE vendor_id = ? ORDER BY sort_order ASC",
     [vendor.id]
   );
-  const [amenities] = await pool.query(
+  const [amenities] = await db.query(
     "SELECT amenity FROM vendor_amenities WHERE vendor_id = ?",
     [vendor.id]
   );
-  const [packages] = await pool.query(
+  const [packages] = await db.query(
     "SELECT name, profile, price, is_highlighted FROM menu_packages WHERE vendor_id = ? ORDER BY sort_order ASC",
     [vendor.id]
   );
-  const [addons] = await pool.query(
+  const [addons] = await db.query(
     "SELECT addon_name, price FROM event_addons WHERE vendor_id = ?",
     [vendor.id]
   );

@@ -17,7 +17,7 @@ import DecorPage from './Pages/clientPages/DecorPage/DecorPage.jsx';
 import MakeupPage from './Pages/clientPages/MakeupPage/MakeupPage.jsx';
 import CarRentalPage from './Pages/clientPages/CarRentalPage/CarRentalPage.jsx';
 import SetupProfilePage from './Pages/clientPages/SetupProfilePage/SetupProfilePage.jsx';
-import Chatbot from './Pages/Chatbot/chatbot.jsx';
+import AIChatbot from './Pages/AIChatbot/chatbot.jsx';
 import BookingConfirmation from './Pages/SubPages/BookingConfirmationPage/BookingConfirmation.jsx';
 
 import VendorProfileRouter from './Pages/Vendor_Profile_Page/VendorProfileRouter.jsx';
@@ -26,8 +26,11 @@ import Invitation from './Pages/Invitation/Invitation.jsx';
 import ContactUs from './Pages/clientPages/ContactUsPage/ContactUs.jsx';
 import VendorDashboard from './Pages/Vendor_Dashboard/VendorDashboard/VendorDashboard.jsx';
 import RegisterBusiness from './Pages/Vendor_Dashboard/Register_Business/Register_Business.jsx';
-import AllRequests from "./Pages/Vendor_Dashboard/All_Request_Page/AllRequest.jsx";
-
+import My_Bookings from "./Pages/Vendor_Dashboard/My_Bookings/AllRequest.jsx";
+import Messages from './Pages/Vendor_Dashboard/Messages/Messages.jsx';
+import Reviews from './Pages/Vendor_Dashboard/Reviews/Reviews.jsx';
+import Payments from './Pages/Vendor_Dashboard/Payments/Payments.jsx';
+import ClientMessages from './Pages/Client_Side_Chatbox_Page/Client_Side_Chatbox_Page.jsx';
 function App() {
   const [count, setCount] = useState(0)
 
@@ -42,8 +45,9 @@ function App() {
           <Route path='/' element={<LandingPage />} />
           
           <Route path='/Vendor_Profile_Page/:type/:id' element={<VendorProfileRouter />} />
+          <Route path="/client/messages" element={<ClientMessages />} />
           <Route path='/vendors' element={<Services1 />} />
-          <Route path="/Chatbot" element={<Chatbot />} />
+          <Route path="/Chatbot" element={<AIChatbot />} />
           <Route path="/Invitation" element={<Invitation />} />
 
 
@@ -66,8 +70,11 @@ function App() {
 
         <Route path='/booking-confirmation/:id' element={<BookingConfirmation/>}/>
         <Route path='/vendor_dashboard' element={<VendorDashboard/>}/>
-        <Route path="/vendor-requests" element={<AllRequests />} />
+        <Route path="/vendor_requests" element={<My_Bookings/>} />
         <Route path='/register-business' element={<RegisterBusiness />} />
+        <Route path="/vendor_messages" element={<Messages />} />
+        <Route path="/vendor_payments" element={<Payments />} />
+        <Route path="/vendor_reviews" element={<Reviews />} />
           <Route path='/admin' element={<Admin_Layout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path='dashboard' element={<Admin_Dashboard />} />
