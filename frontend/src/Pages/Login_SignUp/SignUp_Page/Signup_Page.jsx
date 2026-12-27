@@ -146,12 +146,14 @@ export default function Signup_Page() {
 
             <nav className="wwr-nav">
               <button
+               type="button"
                 className={`wwr-nav-btn ${activeTab === "login" ? "active" : ""}`}
                 onClick={() => navigate("/login")}
               >
                 Login
               </button>
               <button
+               type="button"
                 className={`wwr-nav-btn ${activeTab === "register" ? "active" : ""}`}
                 onClick={() => navigate("/sign-up")}
               >

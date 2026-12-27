@@ -1,82 +1,206 @@
-import React from "react";
-import { Link } from "react-router-dom";
+
+import React, { useState, useEffect } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import SearchModal from "./SearchModal.jsx";
+import { useAuth } from "../../../context/AuthContext.jsx";
+import { toast } from "sonner";
 import "../LandingPage/LandingPage.css";
+
+const VENDOR_LINKS = [
+  { to: "/venue", label: "Venue" },
+  { to: "/catering", label: "Catering" },
+  { to: "/photography", label: "Photography" },
+  { to: "/decor", label: "Decor" },
+  { to: "/makeup", label: "Makeup" },
+  { to: "/car-rental", label: "Car Rental" },
+];
+
+const LINKS = [
+  { to: "/", label: "Home", end: true },
+  { to: "/Chatbot", label: "AI Planner" },
+  { to: "/Invitation", label: "Invitations" },
+  { to: "/contact-us", label: "Contact Us" },
+];
+
 const Navbar = () => {
-    return (
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-        <>
-            <SearchModal />
+  const [open, setOpen] = useState(false);
+  const [vendorDropdownOpen, setVendorDropdownOpen] = useState(false);
 
-       
-        <nav className="navbar navbar-expand-lg custom-navbar">
-            <div className="container">
-                {/* Logo */}
-                <a className="navbar-brand logo" href="/">
-                    WeddingHub
-                </a>
+  useEffect(() => {
+    setOpen(false);
+    setVendorDropdownOpen(false);
+  }, [pathname]);
 
-                {/* Mobile Toggle */}
+  const handleLogout = () => {
+    logout();
+    toast.success("You have been logged out successfully!");
+    navigate("/login", { replace: true });
+  };
+
+  const isVendorActive = VENDOR_LINKS.some(
+    (item) => pathname === item.to
+  );
+
+  return (
+    <>
+      <SearchModal />
+
+      <nav className="navbar navbar-expand-lg custom-navbar">
+        <div className="container navbar-container">
+
+          {/* Logo */}
+          <Link className="navbar-brand logo" to="/">
+            Wedding<span>Hub</span>
+          </Link>
+
+          {/* Mobile Toggle */}
+          <button
+            className={`navbar-toggler custom-toggler ${
+              open ? "toggler-open" : ""
+            }`}
+            type="button"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            aria-controls="navbarNav"
+            onClick={() => setOpen(!open)}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          {/* Navigation */}
+          <div
+            className={`collapse navbar-collapse ${open ? "show" : ""}`}
+            id="navbarNav"
+          >
+            <ul className="navbar-nav mx-auto nav-menu">
+
+              {/* Normal Links */}
+              {LINKS.slice(0, 1).map((item) => (
+                <li className="nav-item" key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `nav-link custom-nav-link ${
+                        isActive ? "active-link" : ""
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+
+              {/* Vendors Dropdown */}
+              <li className="nav-item vendor-dropdown">
                 <button
-                    className="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarNav"
+                  type="button"
+                  className={`nav-link custom-nav-link vendor-dropdown-toggle ${
+                    isVendorActive ? "active-link" : ""
+                  }`}
+                  onClick={() =>
+                    setVendorDropdownOpen(!vendorDropdownOpen)
+                  }
+                  aria-expanded={vendorDropdownOpen}
                 >
-                    <span className="navbar-toggler-icon"></span>
+                  Vendors &nbsp;
+                  <i
+                    className={`bi ${
+                      vendorDropdownOpen
+                        ? "bi-chevron-up"
+                        : "bi-chevron-down"
+                    }`}
+                  ></i>
                 </button>
 
-                {/* Nav Links */}
-                <div className="collapse navbar-collapse" id="navbarNav">
-                    <ul className="navbar-nav mx-auto">
-                        <li className="nav-item">
-                            <a className="nav-link" href="/">
-                                Home
-                            </a>
-                        </li>
+                {vendorDropdownOpen && (
+                  <ul className="vendor-dropdown-menu">
+                    {VENDOR_LINKS.map((item) => (
+                      <li key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          className={({ isActive }) =>
+                            `vendor-dropdown-item ${
+                              isActive ? "active" : ""
+                            }`
+                          }
+                        >
+                          {item.label}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
 
-                        <li className="nav-item">
-                            <a className="nav-link" href="/vendors">
-                                Vendors
-                            </a>
-                        </li>
+              {/* Remaining Normal Links */}
+              {LINKS.slice(1).map((item) => (
+                <li className="nav-item" key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `nav-link custom-nav-link ${
+                        isActive ? "active-link" : ""
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
 
-                        <li className="nav-item">
-                            <a className="nav-link  " href="/Chatbot">
-                                AI Planner
-                            </a>
-                        </li>
+            </ul>
 
-                        <li className="nav-item">
-                            <a className="nav-link  " href="/Invitation">
-                                Invitations
-                            </a>
-                        </li>
+            {/* Right Actions */}
+            <div className="nav-actions">
+              {user ? (
+                <>
+                  <button
+                    className="search-btn"
+                    type="button"
+                    aria-label="Search"
+                    data-bs-toggle="modal"
+                    data-bs-target="#searchModal"
+                  >
+                    <i className="bi bi-search"></i>
+                  </button>
 
-                        <li className="nav-item">
-                            <a className="nav-link  " href="/contact-us">
-                                Contact Us
-                            </a>
-                        </li>
-                    </ul>
+                  <button onClick={handleLogout} className="signup-btn">
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/login")}
+                    className="login-btn"
+                  >
+                    Login
+                  </button>
 
-                    {/* Right Side */}
-                    <div className="d-flex justify-content-around align-items-center gap-3">
-                        <i className="bi bi-search search-icon" data-bs-toggle="modal" data-bs-target="#searchModal"></i> <SearchModal />
-
-                        <a className="login-link" href="/login">
-                            Login
-                        </a>
-
-                        <a className="signup-btn" href="/sign-up">
-                            Sign Up
-                        </a>
-                    </div>
-                </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/sign-up")}
+                    className="signup-btn"
+                  >
+                    Sign Up
+                    <i className="bi bi-arrow-up-right"></i>
+                  </button>
+                </>
+              )}
             </div>
-        </nav>
-         </>
-    );
+          </div>
+        </div>
+      </nav>
+    </>
+  );
 };
 
 export default Navbar;

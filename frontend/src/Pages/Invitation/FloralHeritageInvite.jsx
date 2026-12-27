@@ -20,10 +20,13 @@ export default function FloralHeritageInvite({
 
   return (
     <svg
-      viewBox="0 0 380 540"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{ width: "100%", height: "100%", display: "block" }}
-    >
+  width="380"
+  height="540"
+  viewBox="0 0 380 540"
+  preserveAspectRatio="xMidYMid meet"
+  xmlns="http://www.w3.org/2000/svg"
+  style={{ width: "100%", height: "100%", display: "block" }}
+>
       <defs>
         <radialGradient id="fh-bg" cx="50%" cy="42%" r="75%">
           <stop offset="0%" stopColor="#6e1c30" />

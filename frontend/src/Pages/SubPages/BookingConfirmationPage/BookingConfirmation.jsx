@@ -181,7 +181,7 @@ const BookingConfirmation = () => {
                                     Back to Vendors
                                 </Link>
 
-                                <Link to="/planning" className="btn-filled">
+                                <Link to="/vendors" className="btn-filled">
                                     Continue Planning <ArrowRight />
                                 </Link>
                             </div>

@@ -20,7 +20,7 @@ export const verifyToken = (req, res, next) => {
   }
 };
 
-// role-based guard
+// Optional: role-based guard
 export const requireRole = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {

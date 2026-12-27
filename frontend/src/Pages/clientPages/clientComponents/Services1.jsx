@@ -18,8 +18,6 @@ const services = [
   { id: 4, title: "Décor", subtitle: "Floral & Thematic Designs", image: Decor, path: "/decor" },
   { id: 5, title: "Bridal Makeup", subtitle: "Professional Artists & Stylists", image: Bridal, path: "/makeup" },
   { id: 6, title: "Car Rental", subtitle: "Luxury Sedans & Vintage Cars", image: Car, path: "/car-rental" },
-  { id: 7, title: "Henna Artists", subtitle: "Intricate Bridal Designs", image: Henna, path: "/henna" },
-  { id: 8, title: "Stationery", subtitle: "Elegant Invitations & More", image: card, path: "/stationery" },
 ];
 
 const Services1 = () => {

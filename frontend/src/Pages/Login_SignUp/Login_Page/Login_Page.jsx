@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login_Page.css";
-import { loginUser } from "../../../api/AuthApi.jsx";
+import { useAuth } from "../../../context/AuthContext";
+import { toast } from "sonner";
 
 const Logo = () => (
   <svg width="48" height="60" viewBox="0 0 48 60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -63,6 +64,7 @@ const FlowerIcon = () => (
 );
 
 export default function Login_Page() {
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -70,37 +72,21 @@ export default function Login_Page() {
   const [activeTab, setActiveTab] = useState("login");
   const [error, setError] = useState("");
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    localStorage.removeItem("token"); // Clear any existing token
+  
+const handleLogin = async (e) => {
+  e.preventDefault();
+  setError("");
 
-    try {
-      const data = await loginUser({
-        email: email,
-        password: password,
-      });
+  try {
+    const response = await login({
+      email,
+      password,
+    });
 
-      if (!data.success) {
-        setError(data.message);
-        return;
-      }
+    if (response.success) {
+      toast.success("Login successful! Welcome back.");
 
-      console.log("Login successful:", data);
-
-      const token = data.data.token;
-
-      // Save JWT token
-      localStorage.setItem("token", token);
-      console.log("Token saved to localStorage:", token);
-
-      // Decode the JWT payload (no extra API call needed — role is already in the token)
-      let role = null;
-      try {
-        const payload = JSON.parse(atob(token.split(".")[1]));
-        role = payload.role;
-      } catch (decodeErr) {
-        console.error("Failed to decode token payload:", decodeErr);
-      }
+      const role = response.data.role;
 
       setTimeout(() => {
         if (role === "vendor") {
@@ -108,17 +94,22 @@ export default function Login_Page() {
         } else if (role === "admin") {
           navigate("/admin");
         } else {
-          navigate("/setup-profile"); // client / couple
+          navigate("/venue");
         }
-      }, 1500);
+      }, 2000);
 
-    } catch (error) {
-      const message =
-        error.response?.data?.message || "Login failed";
-
-      setError(message);
+    } else {
+      toast.error(
+        response.message || "Login failed. Please try again."
+      );
     }
+
+  } catch (error) {
+    console.error("Login error:", error);
+    toast.error("An error occurred. Please try again.");
   }
+};
+
 
 
 return (
@@ -151,12 +142,14 @@ return (
 
           <nav className="ww-nav">
             <button
+             type="button"
               className={`ww-nav-btn ${activeTab === "login" ? "active" : ""}`}
               onClick={() => navigate("/login")}
             >
               Login
             </button>
             <button
+             type="button"
               className={`ww-nav-btn ${activeTab === "register" ? "active" : ""}`}
               onClick={() => navigate("/sign-up")}
             >

@@ -1,21 +1,30 @@
-import React,{useState} from 'react'
+import React from 'react'
+import { useLocation } from 'react-router-dom';
 import Navbar from '../clientComponents/Navbar2';
 import Footer from '../clientComponents/Footer';
-import venueDivider from '../../../assets/venue-divider.png'
 
+// which hero photo each category page uses (images are set in LandingPage.css)
+const HERO_BY_PATH = {
+    '/venue': 'hero-venue',
+    '/catering': 'hero-catering',
+    '/photography': 'hero-photography',
+    '/decor': 'hero-decor',
+    '/makeup': 'hero-makeup',
+    '/car-rental': 'hero-car',
+};
 
-const BasePage = ({mainheading,subhead,children,recommendation='True'}) => {
-
-   
+const BasePage = ({ mainheading, subhead, children, recommendation = 'True' }) => {
+    const { pathname } = useLocation();
+    const heroClass = HERO_BY_PATH[pathname] || 'hero-venue';
 
     return (
         <>
             <Navbar />
 
-            <div className="venues-page" style={{marginTop:'60px'}}>
+            <div className="venues-page">
 
                 {/* ── Hero Banner ── */}
-                <div className="venues-hero">
+                <div className={`vendor-hero ${heroClass}`}>
                     <h1 className="hero-title">{mainheading}</h1>
                     <p className="hero-sub">{subhead}</p>
                 </div>
@@ -24,27 +33,24 @@ const BasePage = ({mainheading,subhead,children,recommendation='True'}) => {
 
                     {/* ── Recommended Section ── */}
                     <div className="my-4">
-{recommendation === 'True' && (
-    <>
-                        <div className="d-flex align-items-center gap-2 mb-1">
-                            <span className="recommended-star">&#9733;</span>
-                            <h4 className="section-heading mb-0">Recommended for You</h4>
-                        </div>
-                        <p className="section-sub mb-1 ps-2">Based on your wedding profile and preferences</p>
-</>)}
+                        {recommendation === 'True' && (
+                            <>
+                                <div className="d-flex align-items-center gap-2 mb-1">
+                                    <span className="recommended-star">&#9733;</span>
+                                    <h4 className="section-heading mb-0">Recommended for You</h4>
+                                </div>
+                                <p className="section-sub mb-1 ps-2">
+                                    Based on your wedding profile and preferences
+                                </p>
+                            </>
+                        )}
                         <div className="row g-3">
-                                           {children}
-
+                            {children}
                         </div>
                     </div>
-                    
 
-                    
                 </div>
-
-
             </div>
-
 
             <Footer />
         </>
