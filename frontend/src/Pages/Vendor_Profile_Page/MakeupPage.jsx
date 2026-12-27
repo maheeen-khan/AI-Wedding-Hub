@@ -1,6 +1,5 @@
 
 import { useParams, Navigate } from "react-router-dom";
-import { useState, useEffect } from "react";
 import Navbar from "../../components/Vendors_Component/Navbar/Navbar";
 import Footer from "../../components/Vendors_Component/footer/Footer";
 import ImageGallery from "../../components/Vendors_Component/ImageGallery/ImageGallery";
@@ -107,7 +106,7 @@ export default function MakeupPage() {
 
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
-              <BookingSidebar booking={booking} onBookNow={handleBookNow} />
+              <BookingSidebar booking={booking} onBookNow={handleBookNow} vendorId={vendor.id} />
             </div>
           </div>
         </div>

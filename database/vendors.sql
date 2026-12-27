@@ -215,7 +215,9 @@ UPDATE vendors SET price_unit='per_head' WHERE category IN ('venue','catering','
 UPDATE vendors SET price_unit='per_day'  WHERE category IN ('photography','car-rental');
 UPDATE vendors SET price_unit='per_event' WHERE category IN ('decor','makeup');
 
-CREATE TABLE chat_messages (
+
+-- chat_messages is AI chat message
+CREATE TABLE chat_messages ( 
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   chat_id VARCHAR(36) NOT NULL,
@@ -230,3 +232,45 @@ ALTER TABLE vendors MODIFY user_id INT NULL;
 DELETE FROM vendors;
 ALTER TABLE vendors AUTO_INCREMENT = 1;
 ALTER TABLE vendors ADD COLUMN capacity VARCHAR(50) AFTER location;
+
+
+USE weddingwala;
+
+-- One conversation per (client, vendor) pair
+CREATE TABLE conversations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  client_id INT NOT NULL,            -- users.id of the client
+  vendor_id INT NOT NULL,            -- vendors.id
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_client_vendor (client_id, vendor_id),
+  FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE
+);
+
+-- Messages inside a conversation. sender_id is a users.id
+-- (the client's user id, or the vendor owner's user id).
+CREATE TABLE messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  conversation_id INT NOT NULL,
+  sender_id INT NOT NULL,
+  content TEXT NOT NULL,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_conversation (conversation_id, id),
+  FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+  FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Payments recorded against a booking
+CREATE TABLE payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT NOT NULL,
+  vendor_id INT NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  status ENUM('pending','paid','refunded') DEFAULT 'pending',
+  paid_on DATE NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_vendor (vendor_id),
+  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+  FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE
+);

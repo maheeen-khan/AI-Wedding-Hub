@@ -4,10 +4,10 @@ import {
   getVendorProfile,
   getMyProfile,
   registerBusiness,
-} from '../Controllers/vendorController.mjs';
-import { verifyToken } from "../Middlewares/tokenVerification.mjs";
-import { requireRole } from "../Middlewares/requireRole.mjs";
-import { upload } from "../Middlewares/upload.mjs";
+} from '../../Controllers/vendorController.mjs';
+import { verifyToken } from "../../Middlewares/tokenVerification.mjs";
+import { requireRole } from "../../Middlewares/requireRole.mjs";
+import { upload } from "../../Middlewares/upload.mjs";
 
 const router = express.Router();
 

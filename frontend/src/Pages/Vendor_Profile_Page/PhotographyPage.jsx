@@ -113,7 +113,7 @@ export default function PhotographyPage() {
 
           <div className="vp-page__side-col">
             <div className="vp-page__side-col-sticky">
-              <BookingSidebar booking={booking} onBookNow={handleBookNow} />
+              <BookingSidebar booking={booking} onBookNow={handleBookNow} vendorId={vendor.id} />
             </div>
           </div>
         </div>

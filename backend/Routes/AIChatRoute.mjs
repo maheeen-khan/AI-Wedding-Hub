@@ -1,5 +1,5 @@
 import express from "express";
-import { chat, getChats, getChatMessages } from "../Controllers/chatController.mjs";
+import { chat, getChats, getChatMessages } from "../Controllers/AIChatController.mjs";
 import { rateLimit } from "../Middlewares/ratelimit.mjs";
 
 const router = express.Router();

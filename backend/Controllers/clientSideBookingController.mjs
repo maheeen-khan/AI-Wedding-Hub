@@ -1,6 +1,6 @@
 // Controllers/clientBookingController.mjs
-import { createBooking, getBookingsByUserId } from "../Models/booking.model.mjs";
-import {  getBookingById, getCoupleName } from "../Models/booking.model.mjs";
+import { createBooking, getBookingsByUserId } from "../Models/VendorDashboardModel/booking.model.mjs";
+import {  getBookingById, getCoupleName } from "../Models/VendorDashboardModel/booking.model.mjs";
 
 // POST /api/bookings
 export async function bookVendor(req, res) {

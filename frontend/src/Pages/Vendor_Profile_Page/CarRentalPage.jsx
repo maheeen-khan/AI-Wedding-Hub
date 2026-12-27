@@ -48,13 +48,7 @@ export default function CarRentalPage() {
   const details = vendor.categoryDetails || {};
   const images = (vendor.images || []).map((img) => img.image_url);
 
-  const infoCards = [
-    { label: "Car Model", value: details.car_model || "N/A", icon: "car" },
-    { label: "Car Type", value: details.car_type || "N/A", icon: "car" },
-    { label: "Fuel Type", value: details.fuel_type || "N/A", icon: "fuel" },
-    { label: "Chauffeur", value: details.with_driver ? "Included" : "Self Drive", icon: "driver" },
-  ];
-
+  
   const booking = {
     priceLabel: "Starting from",
     priceValue: vendor.price_label,
@@ -161,6 +155,7 @@ export default function CarRentalPage() {
                 booking={booking}
                 config={bookingConfig}
                 onBookNow={handleBookNow}
+                vendorId={vendor.id}
               />
             </div>
           </div>
