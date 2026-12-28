@@ -346,6 +346,62 @@
   padding-top: 8px;
 }
 
+/* Admin Login Link */
+
+.ww-admin-link-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  margin-bottom: 20px;
+}
+
+.ww-admin-link {
+  background: transparent;
+  border: none;
+  color: #800020;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.ww-admin-link:hover {
+  color: #a52a45;
+  text-decoration: underline;
+}
+
+/* Admin Login Heading */
+
+.ww-admin-login-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 15px 0 25px;
+  padding: 12px 15px;
+  background: #faf3f4;
+  border-radius: 8px;
+  border: 1px solid #ead5d9;
+}
+
+.ww-admin-login-heading span {
+  color: #800020;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ww-back-login {
+  background: transparent;
+  border: none;
+  color: #800020;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ww-back-login:hover {
+  text-decoration: underline;
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 680px) {
   .ww-page {

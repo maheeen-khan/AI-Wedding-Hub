@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }) => {
 
       // Check selected role before authenticating
       const actualRole = currentUser.role;
-      const selectedRole = credentials.role;
+      const selectedRole = credentials.expectedRole;
 
       if (actualRole !== selectedRole) {
         localStorage.removeItem("token");

@@ -72,9 +72,11 @@ export default function Login_Page() {
   const [password, setPassword] = useState("");
   const [activeTab] = useState("login");
   const [userType, setUserType] = useState("couple");
+const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [error, setError] = useState("");
 
   
+
 
 const handleLogin = async (e) => {
   e.preventDefault();
@@ -84,7 +86,11 @@ const handleLogin = async (e) => {
     const response = await login({
       email,
       password,
-      role: userType === "couple" ? "client" : "vendor"
+      expectedRole: isAdminLogin
+        ? "admin"
+        : userType === "couple"
+        ? "client"
+        : "vendor",
     });
 
     if (!response.success) {
@@ -93,31 +99,31 @@ const handleLogin = async (e) => {
       return;
     }
 
-    toast.success("Login successful! Welcome back.");
-
     const role = response.data.role;
 
+    toast.success("Login successful! Welcome back.");
+
     setTimeout(() => {
-      if (role === "vendor") {
+      if (role === "admin") {
+        navigate("/admin/dashboard", { replace: true });
+      } else if (role === "vendor") {
         navigate("/vendor_dashboard", { replace: true });
-      } else if (role === "admin") {
-        navigate("/admin", { replace: true });
-      } else {
+      } else if (role === "client") {
         navigate("/", { replace: true });
       }
-    }, 1500);
+    }, 1000);
 
   } catch (error) {
     console.error("Login error:", error);
 
     const message =
-      error.response?.data?.message ||
-      "An error occurred. Please try again.";
+      error.message || "An error occurred. Please try again.";
 
     setError(message);
     toast.error(message);
   }
 };
+
 
   return (
     <form onSubmit={handleLogin}>
@@ -174,33 +180,68 @@ const handleLogin = async (e) => {
               <p className="ww-card-subtitle">
                 Login to continue planning your perfect day.
               </p>
+             
+{/* COUPLE / VENDOR SELECTION */}
 
-              {/* COUPLE / VENDOR SELECTION */}
-              <div className="wwr-type-toggle">
+{!isAdminLogin ? (
+  <>
+    <div className="wwr-type-toggle">
 
-                <button
-                  className={`wwr-type-btn ${
-                    userType === "couple" ? "active" : ""
-                  }`}
-                  onClick={() => setUserType("couple")}
-                  type="button"
-                >
-                  <CoupleIcon />
-                  I am a Couple
-                </button>
+      <button
+        className={`wwr-type-btn ${
+          userType === "couple" ? "active" : ""
+        }`}
+        onClick={() => setUserType("couple")}
+        type="button"
+      >
+        <CoupleIcon />
+        I am a Couple
+      </button>
 
-                <button
-                  className={`wwr-type-btn ${
-                    userType === "vendor" ? "active" : ""
-                  }`}
-                  onClick={() => setUserType("vendor")}
-                  type="button"
-                >
-                  <VendorIcon />
-                  I am a Vendor
-                </button>
+      <button
+        className={`wwr-type-btn ${
+          userType === "vendor" ? "active" : ""
+        }`}
+        onClick={() => setUserType("vendor")}
+        type="button"
+      >
+        <VendorIcon />
+        I am a Vendor
+      </button>
 
-              </div>
+    </div>
+
+    {/* ADMIN LOGIN LINK */}
+
+    <div className="ww-admin-link-wrapper">
+      <button
+        type="button"
+        className="ww-admin-link"
+        onClick={() => {
+          setIsAdminLogin(true);
+          setError("");
+        }}
+      >
+        Login as Admin
+      </button>
+    </div>
+  </>
+) : (
+  <div className="ww-admin-login-heading">
+    <span>Admin Login</span>
+
+    <button
+      type="button"
+      className="ww-back-login"
+      onClick={() => {
+        setIsAdminLogin(false);
+        setError("");
+      }}
+    >
+      Back to user login
+    </button>
+  </div>
+)}
 
               {/* EMAIL */}
               <div className="ww-field-group">
