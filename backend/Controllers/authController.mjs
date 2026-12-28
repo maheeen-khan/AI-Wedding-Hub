@@ -38,15 +38,46 @@ export const signup = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) return res.status(400).json({ message: 'Email and password required.' });
+    const { email, password, expectedRole } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password required.",
+      });
+    }
 
     const user = await findUserByEmail(email);
-    if (!user) return res.status(401).json({ message: 'Invalid email or password.' });
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
 
     const match = await bcrypt.compare(password, user.password);
-    if (!match) return res.status(401).json({ message: 'Invalid email or password.' });
 
+    if (!match) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
+
+    // ADD ROLE VALIDATION HERE
+    const allowedRoles = ["admin", "client", "vendor"];
+
+    if (!allowedRoles.includes(expectedRole)) {
+      return res.status(400).json({
+        message: "Invalid login type.",
+      });
+    }
+
+    if (user.role !== expectedRole) {
+      return res.status(403).json({
+        message: "These credentials are not valid for this login type.",
+      });
+    }
+
+    // JWT token is created only after role validation
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
       JWT_SECRET,
@@ -54,13 +85,20 @@ export const login = async (req, res) => {
     );
 
     res.json({
-      message: 'Login successful',
+      message: "Login successful",
       token,
-      user: { id: user.id, full_name: user.full_name, email: user.email, role: user.role },
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        role: user.role,
+      },
     });
   } catch (err) {
-    console.error('Login error:', err);
-    res.status(500).json({ message: 'Server error during login.' });
+    console.error("Login error:", err);
+    res.status(500).json({
+      message: "Server error during login.",
+    });
   }
 };
 
