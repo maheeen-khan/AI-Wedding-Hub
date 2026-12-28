@@ -274,11 +274,6 @@ export default function Signup_Page() {
                   <div className="wwr-or-line" />
                 </div>
 
-                <button className="wwr-google-btn" type="button">
-                  <GoogleIcon />
-                  Continue with Google
-                </button>
-
                 <div className="wwr-login-row">
                   Already have an account?
                   <a href="#" className="wwr-login-link" onClick={e => { e.preventDefault(); navigate("/login"); }}>

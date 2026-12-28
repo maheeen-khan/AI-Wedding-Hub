@@ -56,18 +56,37 @@ export const AuthProvider = ({ children }) => {
       };
     }
 
-    localStorage.setItem("token", token);
-
     try {
+      // Temporarily use token to fetch authenticated user
+      localStorage.setItem("token", token);
+
       const userResponse = await getCurrentUser();
 
       if (!userResponse.success) {
         localStorage.removeItem("token");
+        setUser(null);
         return userResponse;
       }
 
-      const currentUser = userResponse.data.user || userResponse.data;
+      const currentUser =
+        userResponse.data.user || userResponse.data;
 
+      // Check selected role before authenticating
+      const actualRole = currentUser.role;
+      const selectedRole = credentials.role;
+
+      if (actualRole !== selectedRole) {
+        localStorage.removeItem("token");
+        setUser(null);
+
+        return {
+          success: false,
+          message:
+            "Account exists but with different role, please select correct role."
+        };
+      }
+
+      // Authenticate only if role matches
       setUser(currentUser);
 
       return {
@@ -75,12 +94,16 @@ export const AuthProvider = ({ children }) => {
         data: currentUser,
         message: response.message
       };
+
     } catch (error) {
       localStorage.removeItem("token");
+      setUser(null);
 
       return {
         success: false,
-        message: "Unable to retrieve user information."
+        message:
+          error.response?.data?.message ||
+          "Unable to retrieve user information."
       };
     }
   };

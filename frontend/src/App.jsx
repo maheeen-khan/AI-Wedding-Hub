@@ -1,36 +1,4 @@
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import './App.css'
-import LandingPage from './Pages/clientPages/LandingPage/LandingPage'
-import Login_Page from './Pages/Login_SignUp/Login_Page/Login_Page'
-import SignUp_Page from './Pages/Login_SignUp/SignUp_Page/Signup_Page'
-import VenuePage from './Pages/clientPages/VenuePage/VenuePage.jsx';
-import Admin_Layout from './Pages/Admin/Admin_Layout/Admin_Layout.jsx'
-import Admin_Dashboard from './Pages/Admin/Admin_Dashboard/Admin_Dashboard.jsx'
-import Manage_Vendors from './Pages/Admin/Manage_Vendors/Manage_Vendors.jsx'
-import Manage_Users from './Pages/Admin/Manage_Users/Manage_Users.jsx'
-import CateringPage from './Pages/clientPages/CateringPage/CateringPage.jsx';
-import PhotographyPage from './Pages/clientPages/PhotographyPage/PhotographyPage.jsx';
-import BasePage from './Pages/clientPages/BasePage/BasePage.jsx';
-import PhotographChild from './Pages/clientPages/PhotographyPage/PhotographyPage.jsx';
-import DecorPage from './Pages/clientPages/DecorPage/DecorPage.jsx';
-import MakeupPage from './Pages/clientPages/MakeupPage/MakeupPage.jsx';
-import CarRentalPage from './Pages/clientPages/CarRentalPage/CarRentalPage.jsx';
-import SetupProfilePage from './Pages/clientPages/SetupProfilePage/SetupProfilePage.jsx';
-import AIChatbot from './Pages/AIChatbot/chatbot.jsx';
-import BookingConfirmation from './Pages/SubPages/BookingConfirmationPage/BookingConfirmation.jsx';
 
-import VendorProfileRouter from './Pages/Vendor_Profile_Page/VendorProfileRouter.jsx';
-import Services1 from './Pages/clientPages/clientComponents/Services1.jsx';
-import Invitation from './Pages/Invitation/Invitation.jsx';
-import ContactUs from './Pages/clientPages/ContactUsPage/ContactUs.jsx';
-import VendorDashboard from './Pages/Vendor_Dashboard/VendorDashboard/VendorDashboard.jsx';
-import RegisterBusiness from './Pages/Vendor_Dashboard/Register_Business/Register_Business.jsx';
-import My_Bookings from "./Pages/Vendor_Dashboard/My_Bookings/AllRequest.jsx";
-import Messages from './Pages/Vendor_Dashboard/Messages/Messages.jsx';
-import Reviews from './Pages/Vendor_Dashboard/Reviews/Reviews.jsx';
-import Payments from './Pages/Vendor_Dashboard/Payments/Payments.jsx';
-import ClientMessages from './Pages/Client_Side_Chatbox_Page/Client_Side_Chatbox_Page.jsx';
 import { Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 
@@ -38,12 +6,12 @@ import "./App.css";
 import LandingPage from "./Pages/clientPages/LandingPage/LandingPage";
 import Login_Page from "./Pages/Login_SignUp/Login_Page/Login_Page";
 import SignUp_Page from "./Pages/Login_SignUp/SignUp_Page/Signup_Page";
-import SetupProfilePage from "./Pages/clientPages/SetupProfilePage/SetupProfilePage";
 import VendorProfileRouter from "./Pages/Vendor_Profile_Page/VendorProfileRouter";
 import Services1 from "./Pages/clientPages/clientComponents/Services1";
 import Invitation from "./Pages/Invitation/Invitation";
-import Chatbot from "./Pages/Chatbot/chatbot";
+import Chatbot from "./Pages/AIChatbot/Chatbot";
 import PublicRoute from "./frontendRoutes/PublicRoute";
+import Unauthorized from "./Pages/unauthorizedPage/Unauthorized";
 
 // Client Pages
 import BasePage from "./Pages/clientPages/BasePage/BasePage";
@@ -54,12 +22,17 @@ import DecorPage from "./Pages/clientPages/DecorPage/DecorPage";
 import MakeupPage from "./Pages/clientPages/MakeupPage/MakeupPage";
 import CarRentalPage from "./Pages/clientPages/CarRentalPage/CarRentalPage";
 import ContactUs from "./Pages/clientPages/ContactUsPage/ContactUs";
+import SetupProfilePage from "./Pages/clientPages/SetupProfilePage/SetupProfilePage";
 import BookingConfirmation from "./Pages/SubPages/BookingConfirmationPage/BookingConfirmation";
+import ClientMessages from "./Pages/Client_Side_Chatbox_Page/Client_Side_Chatbox_Page";
 
 // Vendor Pages
-// import VendorDashboard from "./Pages/Vendor_Dashboard/VendorDashboard/VendorDashboard";
-// import RegisterBusiness from "./Pages/Vendor_Dashboard/Register_Business/Register_Business";
-// import AllRequests from "./Pages/Vendor_Dashboard/All_Request_Page/AllRequest";
+import VendorDashboard from "./Pages/Vendor_Dashboard/VendorDashboard/VendorDashboard";
+import RegisterBusiness from "./Pages/Vendor_Dashboard/Register_Business/Register_Business";
+import My_Bookings from "./Pages/Vendor_Dashboard/My_Bookings/AllRequest";
+import Messages from "./Pages/Vendor_Dashboard/Messages/Messages";
+import Reviews from "./Pages/Vendor_Dashboard/Reviews/Reviews";
+import Payments from "./Pages/Vendor_Dashboard/Payments/Payments";
 
 // Admin Pages
 import Admin_Layout from "./Pages/Admin/Admin_Layout/Admin_Layout";
@@ -67,44 +40,36 @@ import Admin_Dashboard from "./Pages/Admin/Admin_Dashboard/Admin_Dashboard";
 import Manage_Vendors from "./Pages/Admin/Manage_Vendors/Manage_Vendors";
 import Manage_Users from "./Pages/Admin/Manage_Users/Manage_Users";
 
-// Routes
+// Route Protection
 import ProtectedRoute from "./frontendRoutes/ProtectedRoute";
 import RoleBasedRoute from "./frontendRoutes/RoleBasedRoute";
-import Unauthorized from "./Pages/unauthorizedPage/Unauthorized";
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          
-          <Route path="/login" element={<Login_Page />} />
-          <Route path="/sign-up" element={<SignUp_Page />} />
-          <Route path='/setup-profile' element={<SetupProfilePage />} />
-          <Route path='/' element={<LandingPage />} />
-          
-          <Route path='/Vendor_Profile_Page/:type/:id' element={<VendorProfileRouter />} />
-          <Route path="/client/messages" element={<ClientMessages />} />
-          <Route path='/vendors' element={<Services1 />} />
-          <Route path="/Chatbot" element={<AIChatbot />} />
-          <Route path="/Invitation" element={<Invitation />} />
     <Routes>
 
-      {/* ========== PUBLIC ROUTES ========== */}
+      {/* PUBLIC ROUTES */}
 
       <Route path="/" element={<LandingPage />} />
-      {/* AUTHENTICATION ROUTES */}
+
       <Route element={<PublicRoute />}>
         <Route path="/login" element={<Login_Page />} />
         <Route path="/sign-up" element={<SignUp_Page />} />
       </Route>
+
       <Route path="/unauthorized" element={<Unauthorized />} />
 
-      <Route path="/Vendor_Profile_Page/:type/:id" element={<VendorProfileRouter />} />
+      <Route
+        path="/Vendor_Profile_Page/:type/:id"
+        element={<VendorProfileRouter />}
+      />
+
       <Route path="/vendors" element={<Services1 />} />
       <Route path="/Chatbot" element={<Chatbot />} />
       <Route path="/Invitation" element={<Invitation />} />
-      <Route path="/unauthorized" element={<Unauthorized />} />
+      <Route path="/client/messages" element={<ClientMessages />} />
+
+      {/* CONTACT US */}
 
       <Route
         path="/contact-us"
@@ -118,6 +83,8 @@ function App() {
           </BasePage>
         }
       />
+
+      {/* CLIENT PAGES */}
 
       <Route
         path="/venue"
@@ -184,19 +151,20 @@ function App() {
 
       <Route path="/base" element={<BasePage />} />
 
-      {/* ========== PROTECTED ROUTES ========== */}
+      {/* PROTECTED ROUTES */}
 
       <Route element={<ProtectedRoute />}>
 
         {/* CLIENT ROUTES */}
 
         <Route element={<RoleBasedRoute allowedRoles={["client"]} />}>
-
-          <Route path="/setup-profile" element={<SetupProfilePage />} />
-
+          <Route
+            path="/setup-profile"
+            element={<SetupProfilePage />}
+          />
         </Route>
 
-        {/* CLIENT + VENDOR ACCESS */}
+        {/* CLIENT + VENDOR ROUTES */}
 
         <Route
           element={
@@ -211,48 +179,51 @@ function App() {
 
         {/* VENDOR ROUTES */}
 
-        {/* <Route element={<RoleBasedRoute allowedRoles={["vendor"]} />}>
+        <Route element={<RoleBasedRoute allowedRoles={["vendor"]} />}>
+          <Route
+            path="/vendor_dashboard"
+            element={<VendorDashboard />}
+          />
 
-          <Route path="/vendor_dashboard" element={<VendorDashboard />} />
+          <Route
+            path="/vendor_requests"
+            element={<My_Bookings />}
+          />
 
-          <Route path="/vendor-requests" element={<AllRequests />} />
+          <Route
+            path="/register-business"
+            element={<RegisterBusiness />}
+          />
 
-          <Route path="/register-business" element={<RegisterBusiness />} />
-
-        </Route> */}
+          <Route path="/vendor_messages" element={<Messages />} />
+          <Route path="/vendor_payments" element={<Payments />} />
+          <Route path="/vendor_reviews" element={<Reviews />} />
+        </Route>
 
         {/* ADMIN ROUTES */}
 
         <Route element={<RoleBasedRoute allowedRoles={["admin"]} />}>
-
-        <Route path='/booking-confirmation/:id' element={<BookingConfirmation/>}/>
-        <Route path='/vendor_dashboard' element={<VendorDashboard/>}/>
-        <Route path="/vendor_requests" element={<My_Bookings/>} />
-        <Route path='/register-business' element={<RegisterBusiness />} />
-        <Route path="/vendor_messages" element={<Messages />} />
-        <Route path="/vendor_payments" element={<Payments />} />
-        <Route path="/vendor_reviews" element={<Reviews />} />
-          <Route path='/admin' element={<Admin_Layout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path='dashboard' element={<Admin_Dashboard />} />
-          <Route path='vendors' element={<Manage_Vendors />} />
-          <Route path='users' element={<Manage_Users />} />
-        </Route>
           <Route path="/admin" element={<Admin_Layout />}>
-
             <Route
               index
               element={<Navigate to="dashboard" replace />}
             />
 
-            <Route path="dashboard" element={<Admin_Dashboard />} />
+            <Route
+              path="dashboard"
+              element={<Admin_Dashboard />}
+            />
 
-            <Route path="vendors" element={<Manage_Vendors />} />
+            <Route
+              path="vendors"
+              element={<Manage_Vendors />}
+            />
 
-            <Route path="users" element={<Manage_Users />} />
-
+            <Route
+              path="users"
+              element={<Manage_Users />}
+            />
           </Route>
-
         </Route>
 
       </Route>

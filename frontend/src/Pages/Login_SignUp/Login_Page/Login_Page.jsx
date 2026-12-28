@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login_Page.css";
@@ -9,15 +10,6 @@ const Logo = () => (
     <ellipse cx="24" cy="16" rx="10" ry="14" fill="white" opacity="0.95" />
     <ellipse cx="24" cy="44" rx="10" ry="14" fill="#C1453A" opacity="0.85" />
     <ellipse cx="24" cy="30" rx="5" ry="5" fill="white" opacity="0.6" />
-  </svg>
-);
-
-const GoogleIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
   </svg>
 );
 
@@ -38,26 +30,34 @@ const EyeIcon = ({ open }) => (
   </svg>
 );
 
-const MailIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-    <polyline points="22,6 12,13 2,6" />
+const CoupleIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
   </svg>
 );
 
-const LockIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+const VendorIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+    <line x1="12" y1="12" x2="12" y2="16" />
+    <line x1="10" y1="14" x2="14" y2="14" />
   </svg>
 );
 
 const FlowerIcon = () => (
   <svg width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     {[0, 60, 120, 180, 240, 300].map((deg, i) => (
-      <ellipse key={i} cx="16" cy="9" rx="4" ry="8"
+      <ellipse
+        key={i}
+        cx="16"
+        cy="9"
+        rx="4"
+        ry="8"
         transform={`rotate(${deg} 16 16)`}
-        fill="#C1453A" opacity="0.5" />
+        fill="#C1453A"
+        opacity="0.5"
+      />
     ))}
     <circle cx="16" cy="16" r="4" fill="#C1453A" opacity="0.6" />
   </svg>
@@ -66,13 +66,16 @@ const FlowerIcon = () => (
 export default function Login_Page() {
   const { login } = useAuth();
   const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [activeTab, setActiveTab] = useState("login");
+  const [activeTab] = useState("login");
+  const [userType, setUserType] = useState("couple");
   const [error, setError] = useState("");
 
   
+
 const handleLogin = async (e) => {
   e.preventDefault();
   setError("");
@@ -81,164 +84,205 @@ const handleLogin = async (e) => {
     const response = await login({
       email,
       password,
+      role: userType === "couple" ? "client" : "vendor"
     });
 
-    if (response.success) {
-      toast.success("Login successful! Welcome back.");
-
-      const role = response.data.role;
-
-      setTimeout(() => {
-        if (role === "vendor") {
-          navigate("/vendor_dashboard");
-        } else if (role === "admin") {
-          navigate("/admin");
-        } else {
-          navigate("/venue");
-        }
-      }, 2000);
-
-    } else {
-      toast.error(
-        response.message || "Login failed. Please try again."
-      );
+    if (!response.success) {
+      setError(response.message);
+      toast.error(response.message);
+      return;
     }
+
+    toast.success("Login successful! Welcome back.");
+
+    const role = response.data.role;
+
+    setTimeout(() => {
+      if (role === "vendor") {
+        navigate("/vendor_dashboard", { replace: true });
+      } else if (role === "admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
+    }, 1500);
 
   } catch (error) {
     console.error("Login error:", error);
-    toast.error("An error occurred. Please try again.");
+
+    const message =
+      error.response?.data?.message ||
+      "An error occurred. Please try again.";
+
+    setError(message);
+    toast.error(message);
   }
 };
 
+  return (
+    <form onSubmit={handleLogin}>
+      <div className="ww-root">
+        <div className="ww-page">
 
+          {/* LEFT PANEL */}
+          <div className="ww-left">
+            <div className="ww-left-overlay" />
 
-return (
-  <form onSubmit={handleLogin}>
-    <div className="ww-root">
-      <div className="ww-page">
-
-        {/* LEFT PANEL */}
-        <div className="ww-left">
-          <div className="ww-left-overlay" />
-
-          <div className="ww-brand-row">
-            <Logo />
-            <span className="ww-brand-name">WeddingWala</span>
-          </div>
-
-          <h1 className="ww-tagline">Your Journey Begins Here</h1>
-
-          <div className="ww-divider" />
-
-          <p className="ww-trust">"Trusted by 500+ couples in Karachi."</p>
-
-          <div className="ww-flower">
-            <FlowerIcon />
-          </div>
-        </div>
-
-        {/* RIGHT PANEL */}
-        <div className="ww-right">
-
-          <nav className="ww-nav">
-            <button
-             type="button"
-              className={`ww-nav-btn ${activeTab === "login" ? "active" : ""}`}
-              onClick={() => navigate("/login")}
-            >
-              Login
-            </button>
-            <button
-             type="button"
-              className={`ww-nav-btn ${activeTab === "register" ? "active" : ""}`}
-              onClick={() => navigate("/sign-up")}
-            >
-              Register
-            </button>
-          </nav>
-
-          <div className="ww-card">
-            <h2 className="ww-card-title">Welcome Back</h2>
-            <p className="ww-card-subtitle">Login to continue planning your perfect day.</p>
-
-            {/* Email */}
-            <div className="ww-field-group">
-              <label className="ww-label">Email Address</label>
-              <div className="ww-input-wrapper">
-                <span className="ww-input-icon"><MailIcon /></span>
-                <input
-                  type="email"
-                  placeholder="amina@example.com"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="ww-input"
-                />
-              </div>
+            <div className="ww-brand-row">
+              <Logo />
+              <span className="ww-brand-name">WeddingWala</span>
             </div>
 
-            {/* Password */}
-            <div className="ww-field-group">
-              <div className="ww-label-row">
-                <label className="ww-label">Password</label>
-                <a href="#" className="ww-forgot">Forgot Password?</a>
-              </div>
-              <div className="ww-input-wrapper">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="ww-input"
-                />
-                <button
-                  className="ww-eye-btn"
-                  onClick={() => setShowPassword(v => !v)}
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  <EyeIcon open={showPassword} />
-                </button>
-              </div>
-            </div>
+            <h1 className="ww-tagline">Your Journey Begins Here</h1>
 
-            {error && (
-              <p className="text-danger small fst-italic mt-2">
-                {error}
+            <div className="ww-divider" />
+
+            <p className="ww-trust">
+              "Trusted by 500+ couples in Karachi."
+            </p>
+
+            <div className="ww-flower">
+              <FlowerIcon />
+            </div>
+          </div>
+
+          {/* RIGHT PANEL */}
+          <div className="ww-right">
+
+            <nav className="ww-nav">
+              <button
+                type="button"
+                className={`ww-nav-btn ${activeTab === "login" ? "active" : ""}`}
+                onClick={() => navigate("/login")}
+              >
+                Login
+              </button>
+
+              <button
+                type="button"
+                className="ww-nav-btn"
+                onClick={() => navigate("/sign-up")}
+              >
+                Register
+              </button>
+            </nav>
+
+            <div className="ww-card">
+
+              <h2 className="ww-card-title">Welcome Back</h2>
+
+              <p className="ww-card-subtitle">
+                Login to continue planning your perfect day.
               </p>
-            )}
 
-            <button className="ww-login-btn" type="submit" >Login</button>
+              {/* COUPLE / VENDOR SELECTION */}
+              <div className="wwr-type-toggle">
 
-            <div className="ww-or-row">
-              <div className="ww-or-line" />
-              <span className="ww-or-text">OR</span>
-              <div className="ww-or-line" />
-            </div>
+                <button
+                  className={`wwr-type-btn ${
+                    userType === "couple" ? "active" : ""
+                  }`}
+                  onClick={() => setUserType("couple")}
+                  type="button"
+                >
+                  <CoupleIcon />
+                  I am a Couple
+                </button>
 
-            <button className="ww-google-btn" type="button">
-              <GoogleIcon />
-              Continue with Google
-            </button>
+                <button
+                  className={`wwr-type-btn ${
+                    userType === "vendor" ? "active" : ""
+                  }`}
+                  onClick={() => setUserType("vendor")}
+                  type="button"
+                >
+                  <VendorIcon />
+                  I am a Vendor
+                </button>
 
-            <div className="ww-signup-row">
+              </div>
+
+              {/* EMAIL */}
+              <div className="ww-field-group">
+                <label className="ww-label">Email Address</label>
+
+                <div className="ww-input-wrapper">
+                  <input
+                    type="email"
+                    placeholder="amina@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="ww-input"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* PASSWORD */}
+              <div className="ww-field-group">
+                <label className="ww-label">Password</label>
+
+                <div className="ww-input-wrapper">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="ww-input"
+                    required
+                  />
+
+                  <button
+                    className="ww-eye-btn"
+                    onClick={() => setShowPassword((v) => !v)}
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    <EyeIcon open={showPassword} />
+                  </button>
+                </div>
+              </div>
+
+              {/* ERROR */}
+              {error && (
+                <p className="text-danger small fst-italic mt-2">
+                  {error}
+                </p>
+              )}
+
+              {/* LOGIN BUTTON */}
+              <button className="ww-login-btn" type="submit">
+                Login
+              </button>
+
+              <div className="ww-or-row">
+                <div className="ww-or-line" />
+                <span className="ww-or-text">OR</span>
+                <div className="ww-or-line" />
+              </div>
+
+              {/* SIGNUP LINK */}
+                          <div className="ww-signup-row">
               Don't have an account?
 
-              <div href="#"
+              <span href="#"
                 className="ww-signup-link"
                 onClick={e => { e.preventDefault(); navigate("/sign-up"); }}>
                 <a>
                   Sign Up
                 </a>
-              </div>
+              </span>
             </div>
-          </div>
 
-          <footer className="ww-footer">
-            © 2024 WeddingWala. Crafted with love.
-          </footer>
+            </div>
+
+            <footer className="ww-footer">
+              © 2024 WeddingWala. Crafted with love.
+            </footer>
+
+          </div>
         </div>
       </div>
-    </div>
-  </form>
-);
+    </form>
+  );
 };
