@@ -12,13 +12,10 @@ import vendorRoutes from './Routes/VendorDashboardRoutes/RegisterVendorRoutes.mj
 import bookingRoutes from "./Routes/VendorbookingRoutes.mjs";
 import clientBookingRoutes from "./Routes/ClientBookingRoutes.mjs";
 import AIChatRoutes from "./Routes/AIChatRoute.mjs";
-import path from "path";
-import { fileURLToPath } from "url";
-import guestRoutes from './Routes/guestRoutes.mjs';
 import VendorDashboardRoutes from './Routes/VendorDashboardRoutes/VendorDashboardRoutes.mjs';
 import VendorChatRoutes from "./Routes/VendorDashboardRoutes/VendorSideChatRoute.mjs";
 import ClientChatRoutes from "./Routes/ClientChatRoutes.mjs";
-import chatRoutes from "./Routes/ChatRoute.mjs";
+// import chatRoutes from "./Routes/ChatRoute.mjs";
 import guestRoutes from './Routes/guestRoutes.mjs';
 import whatsappRoutes from "./Routes/whatsappRoutes.mjs";
 import { startWhatsApp } from "./Services/whatsappService.mjs";
@@ -57,7 +54,7 @@ app.use("/api", AIChatRoutes);
 app.use("/api/chat", ClientChatRoutes);
 console.log("JWT_SECRET exists:", !!process.env.JWT_SECRET);
 console.log("JWT_EXPIRES_IN:", process.env.JWT_EXPIRES_IN);
-app.use("/api", chatRoutes);
+// app.use("/api", chatRoutes);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use((err, req, res, next) => {
