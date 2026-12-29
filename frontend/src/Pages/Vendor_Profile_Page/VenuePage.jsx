@@ -13,6 +13,7 @@ import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/Re
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
 import { VenueDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
 import useBookNow from "../../hooks/useBookNow";
+import ReviewForm from "../../components/Vendors_Component/ReviewSection/ReviewForm.jsx";
 import "./tokens.css";
 import "./PageLayout.css";
 
@@ -45,7 +46,15 @@ export default function VenuePage() {
 
     fetchVenueDetails();
   }, [id]);
+  const [reviewRows, setReviewRows] = useState([]);
+  const [reviewVersion, setReviewVersion] = useState(0);
 
+useEffect(() => {
+  fetch(`http://localhost:5000/api/reviews/${id}`)
+    .then((res) => (res.ok ? res.json() : []))
+    .then(setReviewRows)
+    .catch(console.error);
+}, [id, reviewVersion]);
   if (loading) return <div className="vp-loading">Loading...</div>;
   if (error || !vendor) return <Navigate to="/" replace />;
 
@@ -125,6 +134,7 @@ export default function VenuePage() {
         <div className="vp-page__full-width">
           <PricingSection pricing={pricing} />
           <ReviewsSection reviews={reviews} />
+          <ReviewForm vendorId={id} onAdded={() => setReviewVersion((v) => v + 1)} />
           <FAQSection faqs={vendor.faqs} />
         </div>
       </main>
