@@ -17,7 +17,6 @@ const GREETING = {
 
 const quickActions = [
   "Suggest vendors",
-  "Check my budget",
   "What's next in my plan?",
   "Help with invitations",
 ];
@@ -34,7 +33,7 @@ const authHeaders = () => {
 
 const formatTime = (t) =>
   new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
+console.log("Chatbot file loaded");
 export default function Chatbot() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -45,15 +44,18 @@ export default function Chatbot() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
   // load sidebar chats
-  const loadChats = async () => {
-    try {
-      const res = await fetch(`${API}/chats`, { headers: authHeaders(), credentials: "include" });
-      const data = await res.json();
-      setChats(Array.isArray(data) ? data : []);
-    } catch {
-      setChats([]);
-    }
-  };
+ const loadChats = async () => {
+  try {
+    const res = await fetch(`${API}/chats`, { headers: authHeaders(), credentials: "include" });
+    console.log("chats status:", res.status);
+    const data = await res.json();
+    console.log("chats data:", data);
+    setChats(Array.isArray(data) ? data : []);
+  } catch (e) {
+    console.log("chats error:", e);
+    setChats([]);
+  }
+};
 
   useEffect(() => {
     loadChats();

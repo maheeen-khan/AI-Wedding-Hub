@@ -9,7 +9,7 @@ import SignUp_Page from "./Pages/Login_SignUp/SignUp_Page/Signup_Page";
 import VendorProfileRouter from "./Pages/Vendor_Profile_Page/VendorProfileRouter";
 import Services1 from "./Pages/clientPages/clientComponents/Services1";
 import Invitation from "./Pages/Invitation/Invitation";
-import Chatbot from "./Pages/AIChatbot/Chatbot";
+import Chatbot from "./Pages/AIChatbot/chatbot";
 import PublicRoute from "./frontendRoutes/PublicRoute";
 import Unauthorized from "./Pages/unauthorizedPage/Unauthorized";
 
