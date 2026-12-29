@@ -7,6 +7,7 @@ import MidnightBlueInvite from "./MidnightBlueInvite";
 import RoseGoldInvite from "./RoseGoldInvite";
 import Papa from "papaparse";
 import { toBlob } from "html-to-image";
+import { getEvents } from "../../api/EventApi";
 
 const API = "http://localhost:5000/api/guests";
 const WA_API = "http://localhost:5000/api/whatsapp";
@@ -17,13 +18,6 @@ const invitationDesigns = [
   { id: "golden-royale", name: "Golden Royale", theme: "gold" },
   { id: "midnight-blue", name: "Midnight Blue", theme: "navy" },
   { id: "rose-gold", name: "Rose Gold", theme: "rose" },
-];
-
-const eventTypeOptions = [
-  { value: "barat", label: "Barat" },
-  { value: "mehndi", label: "Mehndi" },
-  { value: "walima", label: "Walima" },
-  { value: "engagement", label: "Engagement" },
 ];
 
 function InvitePreview({ designId, props }) {
@@ -86,11 +80,12 @@ export default function Invitation() {
     brideName: "",
     groomName: "",
     weddingDate: "",
-    eventType: "barat",
+    eventType: "",
     venueName: "",
     time: "",
     message: "",
   });
+  const [events, setEvents] = useState([]);
 
   // WhatsApp connection (handled by the backend)
   const [waState, setWaState] = useState({ status: "disconnected", qr: null, error: null });
@@ -113,6 +108,75 @@ export default function Invitation() {
   const authHeaders = () => ({
     Authorization: `Bearer ${localStorage.getItem("token")}`,
   });
+  // Fetch wedding profile and populate invitation fields
+useEffect(() => {
+  const fetchWeddingProfile = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) return;
+
+      const response = await fetch(
+        "http://localhost:5000/api/profile",
+        {
+          method: "GET",
+          headers: authHeaders(),
+        }
+      );
+
+    
+const result = await response.json();
+
+console.log("Wedding Profile API Response:", result);
+
+const profile = result.profile;
+
+if (!profile) {
+  console.error("Wedding profile data is missing:", result);
+  return;
+}
+
+setForm((prev) => ({
+  ...prev,
+  brideName: prev.brideName || profile.bride_name || "",
+  groomName: prev.groomName || profile.groom_name || "",
+  weddingDate:
+    prev.weddingDate ||
+    (profile.wedding_date
+      ? new Date(profile.wedding_date).toISOString().slice(0, 10)
+      : ""),
+}));
+
+    } catch (error) {
+      console.error("Wedding profile fetch error:", error);
+    }
+  };
+  const fetchEvents = async () => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await getEvents(token);
+
+    const savedEvents = response.events || [];
+
+    setEvents(savedEvents);
+
+    // Automatically select the first event
+    if (savedEvents.length > 0) {
+      setForm((prev) => ({
+        ...prev,
+        eventType: savedEvents[0].event_name,
+      }));
+    }
+
+  } catch (error) {
+    console.error("Error fetching wedding events:", error);
+  }
+};
+
+  fetchWeddingProfile();
+  fetchEvents();
+}, []);
 
   // ───────── WhatsApp connection ─────────
   const fetchWaStatus = async () => {
@@ -319,8 +383,7 @@ export default function Invitation() {
     });
   }, [form.weddingDate]);
 
-  const eventLabel =
-    eventTypeOptions.find((e) => e.value === form.eventType)?.label || "";
+  const eventLabel = form.eventType || "";
 
   const previewProps = {
     brideName: form.brideName || "Bride",
@@ -624,13 +687,23 @@ export default function Invitation() {
                   <input type="date" value={form.weddingDate} onChange={(e) => updateForm("weddingDate", e.target.value)} />
                 </div>
                 <div className="inv-field">
-                  <label>EVENT TYPE</label>
-                  <select value={form.eventType} onChange={(e) => updateForm("eventType", e.target.value)}>
-                    {eventTypeOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                </div>
+  <label>EVENT TYPE</label>
+
+  <select
+    value={form.eventType}
+    onChange={(e) => updateForm("eventType", e.target.value)}
+  >
+    {events.length === 0 && (
+      <option value="">No events available</option>
+    )}
+
+    {events.map((event) => (
+      <option key={event.id} value={event.event_name}>
+        {event.event_name}
+      </option>
+    ))}
+  </select>
+</div>
                 <div className="inv-field">
                   <label>VENUE NAME</label>
                   <input
