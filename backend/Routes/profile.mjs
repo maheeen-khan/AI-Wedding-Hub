@@ -9,8 +9,8 @@ import {
 const router = Router();
 router.use(verifyToken);
 
-router.post('/', createWeddingProfile);
-router.get('/', getWeddingProfile);
-router.put('/', updateWeddingProfile);
+router.post('/', verifyToken, createWeddingProfile);
+router.get('/', verifyToken, getWeddingProfile);
+router.put('/', verifyToken, updateWeddingProfile);
 
 export default router;
