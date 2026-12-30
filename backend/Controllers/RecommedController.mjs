@@ -12,10 +12,12 @@ const RULES = {
   'car-rental': { share: 0.05, perHead: false },
 };
 
+const ANY_AREA = []; // add 'car-rental' here if it shouldn't filter by area
+
 export const recommendVendors = async (category, vendors, userId) => {
   const rule = RULES[category];
   const profile = await findProfileByUserId(userId);
-  if (!rule || !profile) return [];
+  if (!rule || !profile) return { recommended: [], reason: 'no-profile' };
 
   const events = await getEventsByProfileId(profile.id);
   let limit = (profile.total_budget * rule.share) / (events.length || 1);
@@ -24,10 +26,16 @@ export const recommendVendors = async (category, vendors, userId) => {
   const areas = (profile.area || '').toLowerCase()
     .split(',').map((a) => a.trim()).filter(Boolean);
 
-  const matches = await Promise.all(vendors.map(async (vendor) => {
-    const location = (vendor.location || '').toLowerCase();
-    if (areas.length && !areas.some((a) => location.includes(a))) return null;
+  const inArea = !areas.length || ANY_AREA.includes(category)
+    ? vendors
+    : vendors.filter((v) =>
+        areas.some((a) => (v.location || '').toLowerCase().includes(a)));
 
+  if (!inArea.length) {
+    return { recommended: [], reason: 'no-area', area: profile.area };
+  }
+
+  const matches = await Promise.all(inArea.map(async (vendor) => {
     const price = Number(vendor.price_min);
     if (price && price > limit * 1.2) return null;
 
@@ -41,9 +49,15 @@ export const recommendVendors = async (category, vendors, userId) => {
     return { vendor, withinBudget, rating: Number(vendor.rating || 0) };
   }));
 
-  return matches
+  const recommended = matches
     .filter(Boolean)
     .sort((a, b) => b.withinBudget - a.withinBudget || b.rating - a.rating)
     .slice(0, 3)
     .map((m) => m.vendor);
+
+  return {
+    recommended,
+    reason: recommended.length ? null : 'no-match',
+    area: profile.area,
+  };
 };

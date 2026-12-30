@@ -44,9 +44,10 @@ export const getVendors = async (req, res) => {
 
     // Get recommended vendors
     
-const recommended = req.user
+const result = req.user
   ? await recommendVendors(category, vendors, req.user.id)
-  : [];
+  : { recommended: [], reason: 'no-profile' };
+const recommended = result.recommended;
 
     // Add main image to each vendor
     const addMainImage = async (vendor) => {
@@ -71,12 +72,14 @@ const recommended = req.user
     );
 
     res.json({
-      success: true,
-      data: {
-        recommended: recommendedWithImages,
-        all: allWithImages,
-      },
-    });
+  success: true,
+  data: {
+    recommended: recommendedWithImages,
+    all: allWithImages,
+    reason: result.reason,   // add
+    area: result.area,       // add
+  },
+});
 
   } catch (error) {
     console.error("Error fetching vendors:", error);

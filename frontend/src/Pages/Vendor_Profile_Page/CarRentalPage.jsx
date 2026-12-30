@@ -16,6 +16,7 @@ import "./tokens.css";
 import "./PageLayout.css";
 import { CarRentalDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
 
+
 const API = "http://localhost:5000/api";
 
 /** Route: /Vendor_Profile_Page/car-rental/:id */

@@ -5,7 +5,7 @@ import Navbar from "../../../components/Vendor_Dashboard_Component/Navbar";
 import Table from "../../../components/Vendor_Dashboard_Component/Table";
 import "../../../components/Vendor_Dashboard_Component/Cards.css"; // stat-card styles
 import "../VendorDashboard/VendorDashboard.css";
-
+import './Payment.css'
 
 const API_BASE = "http://localhost:5000/api/vendors/dashboard";
 const AVATAR_COLORS = ["aa", "hs", "mb", "uf"];
@@ -262,9 +262,9 @@ export default function Payments() {
           )}
         </div>
 
-        <footer className="footer">
+        {/* <footer className="footer">
           WeddingWiz — © 2024 WeddingWiz · Privacy Policy · Terms of Service · Support
-        </footer>
+        </footer> */}
       </main>
     </div>
   );
