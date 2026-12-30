@@ -166,7 +166,7 @@ const allVenues = [
   },
 ];
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 25;
 
 
 const VenuePage = () => {

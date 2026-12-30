@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect  } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Calendar,
@@ -37,16 +37,86 @@ export default function BookingSidebar({ booking, onBookNow ,vendorId}) {
     }
   };
   const [values, setValues] = useState({
-    eventType: "",
-    eventDate: "",
-    guestCount: "",
-    notes: "",
-  });
-  const [submitting, setSubmitting] = useState(false);
+  eventType: "",
+  eventDate: "",
+  guestCount: "",
+  notes: "",
+});
 
-  const setValue = (name, value) => {
-    setValues((prev) => ({ ...prev, [name]: value }));
+const [events, setEvents] = useState([]);
+const [submitting, setSubmitting] = useState(false);
+
+useEffect(() => {
+  const fetchBookingData = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    try {
+      // Fetch saved wedding profile
+      const profileResponse = await fetch(
+        "http://localhost:5000/api/profile",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const profileData = await profileResponse.json();
+
+      if (!profileResponse.ok) {
+        throw new Error(profileData.message || "Failed to fetch profile");
+      }
+
+      const profile = profileData.profile;
+
+      if (profile) {
+        setValues((prev) => ({
+          ...prev,
+          eventDate: profile.wedding_date
+            ? String(profile.wedding_date).slice(0, 10)
+            : "",
+          guestCount: profile.guest_count || "",
+        }));
+      }
+
+      // Fetch all events saved for this wedding profile
+      const eventsResponse = await fetch(
+        "http://localhost:5000/api/events",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const eventsData = await eventsResponse.json();
+
+      if (!eventsResponse.ok) {
+        throw new Error(eventsData.message || "Failed to fetch events");
+      }
+
+      const savedEvents = eventsData.events || [];
+
+      setEvents(savedEvents);
+
+      // Automatically select the first saved event
+      if (savedEvents.length > 0) {
+        setValues((prev) => ({
+          ...prev,
+          eventType: savedEvents[0].event_name,
+        }));
+      }
+    } catch (error) {
+      console.error("Booking profile fetch error:", error);
+    }
   };
+
+  fetchBookingData();
+}, []);
+
+ 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -75,20 +145,24 @@ export default function BookingSidebar({ booking, onBookNow ,vendorId}) {
       <form onSubmit={handleSubmit} className="vp-booking__form">
         {/* Event Type */}
         <div className="vp-booking__field">
-          <label>Event Type</label>
-          <div className="vp-booking__select-wrap">
-            <select
-              value={values.eventType}
-              onChange={(e) => setValue("eventType", e.target.value)}
-              required
-            >
-              <option value="">Select event type</option>
-              <option value="Mehndi">Mehndi</option>
-              <option value="Barat">Barat</option>
-              <option value="Walima">Walima</option>
-            </select>
-          </div>
-        </div>
+  <label>Event Type</label>
+
+  <div className="vp-booking__select-wrap">
+    <select
+      value={values.eventType}
+      onChange={(e) => setValue("eventType", e.target.value)}
+      required
+    >
+      <option value="">Select event type</option>
+
+      {events.map((event) => (
+        <option key={event.id} value={event.event_name}>
+          {event.event_name}
+        </option>
+      ))}
+    </select>
+  </div>
+</div>
 
         {/* Event Date */}
         <div className="vp-booking__field">
@@ -140,12 +214,6 @@ export default function BookingSidebar({ booking, onBookNow ,vendorId}) {
           {submitting ? "Sending..." : "Book Now"}
         </button>
 
-        {/* Check Availability */}
-        <button type="button" className="vp-booking__secondary-outline-btn">
-          <CalendarCheck size={16} />
-          Check Availability
-        </button>
-
         {/* WhatsApp */}
         <a
           href="https://wa.me/"
@@ -156,15 +224,7 @@ export default function BookingSidebar({ booking, onBookNow ,vendorId}) {
           <MessageCircle size={16} />
           WhatsApp Inquiry
         </a>
-        <button
-           type="button"
-           className="vp-booking__secondary-outline-btn"
-           onClick={openChat}
-          disabled={openingChat}
-          >
-          <MessageCircle size={16} />
-          {openingChat ? "Opening..." : "Chat with Vendor"}
-        </button>
+        
         {/* Cancellation Note */}
         <p className="vp-booking__note">
           <ShieldCheck size={14} />

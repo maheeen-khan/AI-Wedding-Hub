@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { createWeddingProfile } from "../../../api/WeddingProfileApi";
+import { useAuth } from "../../../context/AuthContext";
+import { createEvents } from "../../../api/EventApi";
 import "./SetupProfilePage.css";
 
 // ---- Static data (kept in the parent/page component per project convention) ----
@@ -32,6 +36,8 @@ export default function SetupProfilePage() {
 
   // Barat & Valima pre-selected to match default expectations for most weddings
   const [selectedEvents, setSelectedEvents] = useState(["barat", "valima"]);
+  const { user } = useAuth();
+const [loading, setLoading] = useState(false);
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -43,15 +49,47 @@ export default function SetupProfilePage() {
     );
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const payload = { ...form, events: selectedEvents };
-    console.log("Wedding setup submitted:", payload);
-    // TODO: wire up to backend / routing to dashboard
-    setTimeout(()=>{
-        navigate('/venue')
-    },2000);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const budget = Number(form.budget.replace(/,/g, ""));
+  if (!form.brideName || !form.groomName || !form.date || !budget || !form.guestCount) {
+    return alert("Please fill in the names, date, budget and guest count.");
+  }
+
+  const payload = {
+    bride_name: form.brideName,
+    groom_name: form.groomName,
+    wedding_date: form.date,
+    city: form.city,
+    area: form.area,
+    total_budget: budget,
+    guest_count: Number(form.guestCount),
   };
+
+  const send = (method) =>
+    fetch("http://localhost:5000/api/profile", {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+
+  try {
+    let res = await send("POST");
+    if (res.status === 409) res = await send("PUT"); // profile already exists
+
+    const data = await res.json();
+    if (!res.ok) return alert(data.message);
+
+    navigate("/venue");
+  } catch {
+    alert("Could not connect to the server.");
+  }
+};
 
   return (
     <div className="ww-setup-page">
@@ -225,10 +263,15 @@ export default function SetupProfilePage() {
                 </div>
               </section>
 
-              <button type="submit" className="ww-submit-btn">
-                Let&apos;s Start Planning
-                <i className="bi bi-arrow-right"></i>
-              </button>
+              <button
+  type="submit"
+  className="ww-submit-btn"
+  disabled={loading}
+>
+  {loading ? "Saving..." : "Let's Start Planning"}
+
+  {!loading && <i className="bi bi-arrow-right"></i>}
+</button>
 
               <p className="ww-form-footnote">
                 You can change these details at any time in your dashboard.
