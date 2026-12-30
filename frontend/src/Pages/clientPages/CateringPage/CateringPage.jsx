@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import banquet4 from '../../../assets/banquet4.png';
 // import './VenuePage.css';
 import { getCatering } from '../../../api/VendorsApi.jsx';
-
+import NoRecommendation from '../clientComponents/NoRecommendation.jsx';
 
 const recommendedCaterers = [
   {
@@ -195,16 +195,8 @@ const CateringPage = () => {
         {/* ── Recommended Section ── */}
 <div className="my-2">
   {caterings.recommended.length === 0 && (
-    <p className="text-center">
-      No recommendations yet. Fill in or adjust your{" "}
-      <button
-        className="btn btn-link p-0 text-dark align-baseline"
-        onClick={() => navigate('/setup-profile')}
-      >
-        wedding profile
-      </button>.
-    </p>
-  )}
+  <NoRecommendation reason={caterings.reason} area={caterings.area} />
+)}
 
   <div className="row g-3">
     {caterings.recommended.map((caterer) => (

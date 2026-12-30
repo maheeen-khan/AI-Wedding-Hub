@@ -20,8 +20,15 @@ export const recommendVendors = async (category, vendors, userId) => {
   if (!rule || !profile) return { recommended: [], reason: 'no-profile' };
 
   const events = await getEventsByProfileId(profile.id);
-  let limit = (profile.total_budget * rule.share) / (events.length || 1);
-  if (rule.perHead) limit /= profile.guest_count;
+ const chosen = JSON.parse(profile.services || '[]');
+const selected = chosen.length ? chosen : Object.keys(RULES);
+if (!selected.includes(category)) {
+  return { recommended: [], reason: 'not-selected' };
+}
+
+const totalShare = selected.reduce((sum, c) => sum + (RULES[c]?.share || 0), 0);
+let limit = (profile.total_budget * rule.share / totalShare) / (events.length || 1);
+if (rule.perHead) limit /= profile.guest_count;
 
   const areas = (profile.area || '').toLowerCase()
     .split(',').map((a) => a.trim()).filter(Boolean);

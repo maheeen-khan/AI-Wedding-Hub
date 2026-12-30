@@ -21,7 +21,15 @@ const STEPS = [
   { id: 4, title: "Budget and Guests" },
 ];
 
+
+
 export default function SetupProfilePage() {
+  const SERVICE_OPTIONS = ["venue", "catering", "photography", "decor", "makeup", "car-rental"];
+
+const [services, setServices] = useState(SERVICE_OPTIONS);
+
+const toggleService = (s) =>
+  setServices((prev) => prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]);
   const [form, setForm] = useState({
     brideName: "",
     groomName: "",
@@ -65,6 +73,7 @@ const [loading, setLoading] = useState(false);
     area: form.area,
     total_budget: budget,
     guest_count: Number(form.guestCount),
+    services: JSON.stringify(services),
   };
 
   const send = (method) =>
@@ -238,7 +247,7 @@ const [loading, setLoading] = useState(false);
                   <div className="col-12 col-md-6">
                     <label className="ww-label" htmlFor="budget">Total Budget (PKR)</label>
                     <div className="ww-input-prefix-wrap">
-                      <span className="ww-input-prefix">Rs.</span>
+                      <span className="ww-input-prefix"></span>
                       <input
                         id="budget"
                         type="text"
@@ -260,8 +269,26 @@ const [loading, setLoading] = useState(false);
                       onChange={handleChange("guestCount")}
                     />
                   </div>
+                  
                 </div>
               </section>
+              <section className="ww-step">
+  <h2>Which services do you need?</h2>
+  <div className="row g-3">
+    {SERVICE_OPTIONS.map((s) => (
+      <div className="col-6 col-md-4" key={s}>
+        <button
+          type="button"
+          className={`ww-event-card ${services.includes(s) ? "is-selected" : ""}`}
+          onClick={() => toggleService(s)}
+          aria-pressed={services.includes(s)}
+        >
+          <span className="ww-event-label text-capitalize">{s.replace("-", " ")}</span>
+        </button>
+      </div>
+    ))}
+  </div>
+</section>
 
               <button
   type="submit"

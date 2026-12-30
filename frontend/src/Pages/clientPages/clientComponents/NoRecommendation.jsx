@@ -7,6 +7,7 @@ export default function NoRecommendation({ reason, area }) {
     'no-profile': 'Fill in your wedding profile to get recommendations.',
     'no-area': `No recommendations available in ${area} yet.`,
     'no-match': 'No options match your budget or guest count.',
+    'not-selected': "You haven't selected this service in your wedding profile.",
   };
 
   return (

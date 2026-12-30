@@ -6,7 +6,7 @@ import photograph3 from '../../../assets/photograph3.png';
 import venueDivider from '../../../assets/venue-divider.png'
 import { useNavigate } from 'react-router-dom';
 import { getPhotography } from '../../../api/VendorsApi.jsx';
-
+import NoRecommendation from '../clientComponents/NoRecommendation.jsx';
 
 
 const ITEMS_PER_PAGE = 25;
@@ -61,17 +61,9 @@ const PhotographyPage = () => {
 
                 {/* ── Recommended Section ── */}
 <div className="my-4">
-    {photographers.recommended.length === 0 && (
-        <p className="text-center">
-            No recommendations yet. Fill in or adjust your{" "}
-            <button
-                className="btn btn-link p-0 text-dark align-baseline"
-                onClick={() => navigate('/setup-profile')}
-            >
-                wedding profile
-            </button>.
-        </p>
-    )}
+   {photographers.recommended.length === 0 && (
+  <NoRecommendation reason={photographers.reason} area={photographers.area} />
+)}
 
     <div className="row g-3">
         {photographers.recommended.map((photographer) => (

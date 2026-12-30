@@ -3,8 +3,8 @@ import { getEventsByProfileId } from '../Models/event.model.mjs';
 
 export const createWeddingProfile = async (req, res) => {
   try {
-        console.log("Complete request body:", req.body);
-    console.log("Wedding date:", req.body.wedding_date);
+    //     console.log("Complete request body:", req.body);
+    // console.log("Wedding date:", req.body.wedding_date);
     const userId = req.user.id;
     const exists = await findProfileByUserId(userId);
     if (exists) return res.status(409).json({ message: 'Profile already exists. Use PUT to update.' });
