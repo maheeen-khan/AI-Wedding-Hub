@@ -1,4 +1,8 @@
+
 import "./Sidebar.css";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext.jsx";
+import { toast } from "sonner";
 
 const navItems = [
   { label: "Dashboard", icon: "⊞" },
@@ -6,16 +10,36 @@ const navItems = [
   { label: "Manage Users", icon: "👤" },
 ];
 
-export default function Sidebar({ activeNav, setActiveNav, isOpen, onClose }) {
+export default function Sidebar({
+  activeNav,
+  setActiveNav,
+  isOpen,
+  onClose,
+}) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
   const handleNavClick = (label) => {
-    setActiveNav(label); // This now calls the navigate function from Layout
+    setActiveNav(label);
+
     if (onClose) onClose();
+  };
+
+  // Logout functionality
+  const handleLogout = () => {
+    logout();
+    toast.success("You have been logged out successfully!");
+    navigate("/login", { replace: true });
   };
 
   return (
     <>
       {isOpen && (
-        <div className="sidebar__overlay" onClick={onClose} aria-hidden="true" />
+        <div
+          className="sidebar__overlay"
+          onClick={onClose}
+          aria-hidden="true"
+        />
       )}
 
       <aside className={`sidebar${isOpen ? " sidebar--open" : ""}`}>
@@ -29,6 +53,7 @@ export default function Sidebar({ activeNav, setActiveNav, isOpen, onClose }) {
 
         <div className="sidebar__brand">
           <span className="sidebar__brand-icon">💍</span>
+
           <div className="sidebar__brand-text">
             <div className="sidebar__brand-name">WeddingWala</div>
             <div className="sidebar__brand-sub">ADMIN PANEL</div>
@@ -40,7 +65,9 @@ export default function Sidebar({ activeNav, setActiveNav, isOpen, onClose }) {
             <button
               key={item.label}
               className={`sidebar__nav-item${
-                activeNav === item.label ? " sidebar__nav-item--active" : ""
+                activeNav === item.label
+                  ? " sidebar__nav-item--active"
+                  : ""
               }`}
               onClick={() => handleNavClick(item.label)}
               title={item.label}
@@ -56,11 +83,18 @@ export default function Sidebar({ activeNav, setActiveNav, isOpen, onClose }) {
             <span className="sidebar__nav-icon">⚙️</span>
             <span className="sidebar__nav-label">Settings</span>
           </button>
+
           <button className="sidebar__nav-item" title="Support">
             <span className="sidebar__nav-icon">❓</span>
             <span className="sidebar__nav-label">Support</span>
           </button>
-          <button className="sidebar__logout" title="Logout">
+
+          {/* Logout Button */}
+          <button
+            className="sidebar__logout"
+            title="Logout"
+            onClick={handleLogout}
+          >
             <span className="sidebar__nav-icon">↪</span>
             <span className="sidebar__nav-label">Logout</span>
           </button>
