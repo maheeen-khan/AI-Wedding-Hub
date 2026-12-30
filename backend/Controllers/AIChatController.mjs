@@ -138,6 +138,23 @@ export const chat = async (req, res) => {
 
     // save the user's message
     if (userId && chat_id) await saveMessage(userId, chat_id, "user", last.content);
+    // Get the bride and groom names from Setup Profile
+let profile = {};
+
+if (userId) {
+  const [rows] = await db.query(
+    `SELECT bride_name, groom_name, wedding_date, city, area,
+            total_budget, guest_count
+     FROM wedding_profiles
+     WHERE user_id = ?`,
+    [userId]
+  );
+
+  profile = rows[0] || {};
+}
+
+const brideName = profile.bride_name || "";
+const groomName = profile.groom_name || "";
     if (wantsInvitations(last.content)) {
       const reply =
         "Here's how invitations work:\n1. Choose a card design.\n2. Add your guest list.\n3. Type each guest's name and the card is made in your design.\n4. The personalized cards are sent to guests on WhatsApp.";
@@ -145,18 +162,21 @@ export const chat = async (req, res) => {
       return res.json({ reply, vendors: [], links: [INVITE_LINK] });
     }
 
-    // saved wedding profile so the AI doesn't re-ask known things
-    let profile = {};
-    if (userId) {
-      const [rows] = await db.query(
-        "SELECT bride_name, groom_name, wedding_date, city, area, total_budget, guest_count FROM wedding_profiles WHERE user_id = ?",
-        [userId]
-      );
-      profile = rows[0] || {};
-    }
 
-    const system = `You are Zoya, a warm wedding-planning assistant for WeddingWala (Karachi, Pakistan).
-Couple's profile: ${JSON.stringify(profile)}
+    
+const system = `You are a warm wedding-planning assistant for WeddingWala (Karachi, Pakistan).
+
+COUPLE INFORMATION:
+Bride's name: ${brideName || "Not provided"}
+Groom's name: ${groomName || "Not provided"}
+Wedding profile: ${JSON.stringify(profile)}
+
+PERSONALIZATION RULES:
+- Use the bride's and groom's actual names from the wedding profile when naturally addressing the couple.
+- Never invent or assume their names.
+- Never use a fixed or hardcoded person's name as the assistant's identity.
+- If a name is missing, simply address the user politely.
+- Remember that the bride and groom are the people planning the wedding, not the AI assistant.
 
 How to work:
 1. If the user gives a budget or inspiration, acknowledge it, then ask which vendor services they want:
@@ -176,6 +196,7 @@ APP FEATURES (built into WeddingWala, these are NOT vendors):
 INVITATIONS: the app has an Invitations page, reachable from "Invitations" in the top navigation bar. The user picks a card design from several templates, adds their guest list, and types each guest's name. The card is then generated for each guest in the chosen design with their name on it, and sent via WhatsApp.
 - If the user asks about invitations, cards, guest lists or sending invites, explain these steps in 3 short lines and tell them to open "Invitations" in the navbar.
 - Never say invitations are unavailable. Never call search_vendors for invitations.`;
+
 
     const convo = [{ role: "system", content: system }, ...history];
     const foundVendors = [];
@@ -216,7 +237,10 @@ INVITATIONS: the app has an Invitations page, reachable from "Invitations" in th
   } catch (err) {
     console.error("Chat error:", err.status, err.message);
     if (err.status === 429) {
-      return res.status(429).json({ reply: "Zoya is very busy right now. Please try again in a minute.", vendors: [] });
+      return res.status(429).json({
+  reply: "Your wedding assistant is busy right now. Please try again in a minute.",
+  vendors: [],
+});
     }
     res.status(500).json({ reply: "Server error, please try again.", vendors: [] });
   }
