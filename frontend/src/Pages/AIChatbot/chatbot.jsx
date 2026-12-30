@@ -47,9 +47,9 @@ export default function Chatbot() {
  const loadChats = async () => {
   try {
     const res = await fetch(`${API}/chats`, { headers: authHeaders(), credentials: "include" });
-    console.log("chats status:", res.status);
+    
     const data = await res.json();
-    console.log("chats data:", data);
+    
     setChats(Array.isArray(data) ? data : []);
   } catch (e) {
     console.log("chats error:", e);
