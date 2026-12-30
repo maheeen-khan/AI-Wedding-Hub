@@ -52,56 +52,42 @@ const [loading, setLoading] = useState(false);
   const handleSubmit = async (e) => {
   e.preventDefault();
 
-  if (loading) return;
+  const budget = Number(form.budget.replace(/,/g, ""));
+  if (!form.brideName || !form.groomName || !form.date || !budget || !form.guestCount) {
+    return alert("Please fill in the names, date, budget and guest count.");
+  }
+
+  const payload = {
+    bride_name: form.brideName,
+    groom_name: form.groomName,
+    wedding_date: form.date,
+    city: form.city,
+    area: form.area,
+    total_budget: budget,
+    guest_count: Number(form.guestCount),
+  };
+
+  const send = (method) =>
+    fetch("http://localhost:5000/api/profile", {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
 
   try {
-    setLoading(true);
+    let res = await send("POST");
+    if (res.status === 409) res = await send("PUT"); // profile already exists
 
-    const token = localStorage.getItem("token");
+    const data = await res.json();
+    if (!res.ok) return alert(data.message);
 
-    if (!token) {
-      toast.error("Please login first.");
-      navigate("/login");
-      return;
-    }
-
-    const payload = {
-      bride_name: form.brideName || null,
-      groom_name: form.groomName || null,
-      wedding_date: form.date || null,
-      city: form.city || null,
-      area: form.area || null,
-      total_budget: form.budget
-        ? Number(form.budget.replace(/,/g, ""))
-        : null,
-      guest_count: form.guestCount
-        ? Number(form.guestCount)
-        : null,
-    };
-    console.log("Form date:", form.date);
-console.log("Payload date:", payload.wedding_date);
-
-    const response = await createWeddingProfile(payload, token);
-// Convert selected event IDs into event names
-const eventsArray = selectedEvents.map((id) => ({
-  event_name: EVENT_OPTIONS.find((event) => event.id === id).label,
-}));
-
-// Save selected events in wedding_events table
-if (eventsArray.length > 0) {
-  await createEvents(eventsArray, token);
-}
-    toast.success("Wedding profile saved successfully!");
-
-    setTimeout(() => {
-      navigate("/venue");
-    }, 1000); 
-
-  } catch (error) {
-    console.error("Profile creation error:", error);
-    toast.error(error.message || "Something went wrong.");
-  } finally {
-    setLoading(false);
+    navigate("/venue");
+  } catch {
+    alert("Could not connect to the server.");
   }
 };
 

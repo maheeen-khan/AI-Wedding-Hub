@@ -1,5 +1,5 @@
-
 import { useParams, Navigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import Navbar from "../../components/Vendors_Component/Navbar/Navbar";
 import Footer from "../../components/Vendors_Component/footer/Footer";
 import ImageGallery from "../../components/Vendors_Component/ImageGallery/ImageGallery";
@@ -11,12 +11,12 @@ import MenuPackagesTable from "../../components/Vendors_Component/MenuPackagesTa
 import EnhancementsList from "../../components/Vendors_Component/EnhancementsList/EnhancementsList";
 import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/ReviewsSection";
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
+import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
 import useBookNow from "../../hooks/useBookNow";
 import "./tokens.css";
 import "./PageLayout.css";
-import { MakeupDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
-import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection"; 
 
+const API = "http://localhost:5000/api";
 
 /** Route: /Vendor_Profile_Page/makeup/:id */
 export default function MakeupPage() {
@@ -29,18 +29,30 @@ export default function MakeupPage() {
   const handleBookNow = useBookNow(vendor);
 
   useEffect(() => {
+    let ignore = false;
+
     setLoading(true);
-    fetch(`http://localhost:5000/api/vendors/makeup/${id}`)
+    setError(false);
+    setVendor(null);
+
+    fetch(`${API}/vendors/makeup/${id}`)
       .then((res) => res.json())
       .then((data) => {
+        if (ignore) return;
         if (data.success) setVendor(data.data);
         else setError(true);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err) => {
+        console.error("Error fetching makeup details:", err);
+        if (ignore) return;
         setError(true);
         setLoading(false);
       });
+
+    return () => {
+      ignore = true;
+    };
   }, [id]);
 
   if (loading) return <div className="vp-loading">Loading...</div>;
@@ -83,10 +95,10 @@ export default function MakeupPage() {
 
   return (
     <div className="vp-page">
-      <Navbar breadcrumbLabel={vendor.breadcrumbLabel} breadcrumbHref="/makeup" />
+      <Navbar breadcrumbLabel={vendor.breadcrumbLabel || "Makeup"} breadcrumbHref="/makeup" />
 
       <main className="vp-page__main">
-        <ImageGallery images={vendor.images?.map(img => img.image_url) || []} vendorName={vendor.name} />
+        <ImageGallery images={images} vendorName={vendor.name} />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
@@ -99,9 +111,7 @@ export default function MakeupPage() {
             />
             <InfoCardsGrid cards={infoCards} />
             <AboutSection vendorName={vendor.name} about={vendor.about} />
-
-            <AmenitiesSection amenities={vendor.amenities} />
-            
+            <AmenitiesSection amenities={vendor.amenities || []} />
           </div>
 
           <div className="vp-page__side-col">
@@ -117,7 +127,7 @@ export default function MakeupPage() {
           )}
           {enhancements.length > 0 && <EnhancementsList items={enhancements} />}
           <ReviewsSection title="What Brides Say" reviews={reviews} />
-          <FAQSection faqs={vendor.faqs} />
+          <FAQSection faqs={vendor.faqs || []} />
         </div>
       </main>
 

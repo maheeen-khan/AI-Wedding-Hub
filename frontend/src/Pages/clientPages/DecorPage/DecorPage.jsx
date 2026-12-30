@@ -31,7 +31,7 @@ const allDecorators = [
   { id: 15, name: "Elegant Affairs", location: "DHA Phase 8, Karachi", starting: "PKR 850K+", rating: "4.9", image: decor1, events: ["Luxury", "Wedding"] },
 ];
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 25;
 
 
 const DecorPage = () => {
