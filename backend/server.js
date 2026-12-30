@@ -11,6 +11,7 @@ import eventRoutes from './Routes/events.mjs';
 import vendorRoutes from './Routes/VendorDashboardRoutes/RegisterVendorRoutes.mjs';
 import bookingRoutes from "./Routes/VendorbookingRoutes.mjs";
 import clientBookingRoutes from "./Routes/ClientBookingRoutes.mjs";
+import reviewRoutes from "./Routes/ReviewRoutes.mjs";
 import AIChatRoutes from "./Routes/AIChatRoute.mjs";
 import VendorDashboardRoutes from './Routes/VendorDashboardRoutes/VendorDashboardRoutes.mjs';
 import VendorChatRoutes from "./Routes/VendorDashboardRoutes/VendorSideChatRoute.mjs";
@@ -50,7 +51,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api", AIChatRoutes);
 
 
-
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/chat", ClientChatRoutes);
 console.log("JWT_SECRET exists:", !!process.env.JWT_SECRET);
 console.log("JWT_EXPIRES_IN:", process.env.JWT_EXPIRES_IN);

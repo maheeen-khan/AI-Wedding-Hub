@@ -7,6 +7,7 @@ export const findProfileByUserId = async (userId) => {
 
 export const createProfile = async (userId, data) => {
   const { bride_name, groom_name, wedding_date, city, area, total_budget, guest_count } = data;
+   console.log("MODEL RECEIVED DATE:", wedding_date);
   const [result] = await db.query(
     `INSERT INTO wedding_profiles 
      (user_id, bride_name, groom_name, wedding_date, city, area, total_budget, guest_count) 

@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { createWeddingProfile } from "../../../api/WeddingProfileApi";
+import { useAuth } from "../../../context/AuthContext";
+import { createEvents } from "../../../api/EventApi";
 import "./SetupProfilePage.css";
 
 // ---- Static data (kept in the parent/page component per project convention) ----
@@ -32,6 +36,8 @@ export default function SetupProfilePage() {
 
   // Barat & Valima pre-selected to match default expectations for most weddings
   const [selectedEvents, setSelectedEvents] = useState(["barat", "valima"]);
+  const { user } = useAuth();
+const [loading, setLoading] = useState(false);
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -257,10 +263,15 @@ export default function SetupProfilePage() {
                 </div>
               </section>
 
-              <button type="submit" className="ww-submit-btn">
-                Let&apos;s Start Planning
-                <i className="bi bi-arrow-right"></i>
-              </button>
+              <button
+  type="submit"
+  className="ww-submit-btn"
+  disabled={loading}
+>
+  {loading ? "Saving..." : "Let's Start Planning"}
+
+  {!loading && <i className="bi bi-arrow-right"></i>}
+</button>
 
               <p className="ww-form-footnote">
                 You can change these details at any time in your dashboard.
