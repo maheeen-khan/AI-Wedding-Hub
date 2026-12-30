@@ -2,6 +2,7 @@ import React from 'react'
 import Navbar from '../clientComponents/Navbar'
 import Services1 from '../clientComponents/Services1'
 import PopularDeals1 from '../clientComponents/PopularDeals1'
+import SetupProfilePage from '../SetupProfilePage/SetupProfilePage.jsx'
 import "./LandingPage.css"
 import Footer from '../clientComponents/Footer.jsx'
 import { useNavigate } from 'react-router-dom';
@@ -70,7 +71,7 @@ const LandingPage = () => {
 
         <div className="d-flex gap-3 mt-3 justify-content-center">
           <button className='btn px-lg-5 py-3 start-planning-btn' style={{ backgroundColor: '#D4AF37', color: '#610000' }}>Start Planning</button>
-          <button className='btn btn-outline-light px-lg-5 py-3'>View Demo</button>
+          {/* <button className='btn btn-outline-light px-lg-5 py-3'>View Demo</button> */}
         </div>
 
         </div>
