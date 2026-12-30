@@ -1,5 +1,8 @@
+
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { toast } from "sonner";
 import "./Sidebar.css";
 
 const navItems = [
@@ -21,6 +24,8 @@ const initials = (name = "") =>
 
 export default function Sidebar({ open, onClose }) {
   const navigate = useNavigate();
+  const { logout } = useAuth();
+
   const [vendor, setVendor] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -28,9 +33,13 @@ export default function Sidebar({ open, onClose }) {
     const fetchVendor = async () => {
       try {
         const res = await fetch("http://localhost:5000/api/vendors/profile", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         });
-        if (!res.ok) return; // no profile yet — sidebar just shows fallback
+
+        if (!res.ok) return;
+
         const data = await res.json();
         setVendor(data);
       } catch (err) {
@@ -43,10 +52,12 @@ export default function Sidebar({ open, onClose }) {
     fetchVendor();
   }, []);
 
+  // Logout functionality
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    logout();
+    toast.success("You have been logged out successfully!");
     onClose?.();
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -56,6 +67,7 @@ export default function Sidebar({ open, onClose }) {
         onClick={onClose}
         aria-hidden="true"
       />
+
       <aside className={`sidebar ${open ? "open" : ""}`}>
         <div className="logo">
           <span className="logo-icon">✦</span> WeddingWalla
@@ -65,11 +77,20 @@ export default function Sidebar({ open, onClose }) {
           <div className="vendor-avatar">
             {loading ? "…" : initials(vendor?.name) || "?"}
           </div>
+
           <div className="vendor-info">
-            <h3>{loading ? "Loading..." : vendor?.name || "Register your business"}</h3>
+            <h3>
+              {loading
+                ? "Loading..."
+                : vendor?.name || "Register your business"}
+            </h3>
+
             <p>{vendor?.city || ""}</p>
+
             {vendor?.category && (
-              <span className="vendor-tag">{vendor.category.toUpperCase()}</span>
+              <span className="vendor-tag">
+                {vendor.category.toUpperCase()}
+              </span>
             )}
           </div>
         </div>
@@ -79,17 +100,25 @@ export default function Sidebar({ open, onClose }) {
             <NavLink
               key={item.label}
               to={item.path}
-              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+              className={({ isActive }) =>
+                `nav-item ${isActive ? "active" : ""}`
+              }
               onClick={onClose}
             >
-              <span className="nav-icon">{item.icon}</span> {item.label}
+              <span className="nav-icon">{item.icon}</span>
+              {item.label}
             </NavLink>
           ))}
         </nav>
 
         <div className="sidebar-footer">
-          <button className="nav-item logout" onClick={handleLogout}>
-            <span className="nav-icon">▪</span> Logout
+          <button
+            className="nav-item logout"
+            onClick={handleLogout}
+            type="button"
+          >
+            <span className="nav-icon">▪</span>
+            Logout
           </button>
         </div>
       </aside>
