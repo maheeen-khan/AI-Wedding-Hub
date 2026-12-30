@@ -1,5 +1,5 @@
 import { Router } from "express";
-import db from "../config/db.mjs"; // change to your existing DB file
+import db from "../DB/dbConnection.mjs";
 
 const router = Router();
 

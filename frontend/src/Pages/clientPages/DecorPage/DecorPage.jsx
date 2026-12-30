@@ -10,26 +10,7 @@ import venueDivider from '../../../assets/venue-divider.png'
 import { useNavigate } from 'react-router-dom';
 import { getDecor } from '../../../api/VendorsApi.jsx';
 
-const recommendedDecorators = [
-  { id: 1, name: "Grand Events by Z&H", location: "DHA Phase 6, Karachi", price: "PKR 500K - 2M", starting: "PKR 500K - 2M", rating: "4.9", image: decor4, events: ["Royal", "Premium"] },
-  { id: 2, name: "The Floral Studio", location: "Clifton, Karachi", price: "PKR 300K - 800K", starting: "PKR 300K - 800K", rating: "4.8", image: decor5, events: ["Minimalist", "Elegant"] },
-  { id: 3, name: "Rang-e-Karachi", location: "Gulshan-e-Iqbal, Karachi", price: "PKR 200K - 500K", starting: "PKR 200K - 500K", rating: "4.7", image: decor6, events: ["Traditional", "Vibrant"] },
-];
 
-const allDecorators = [
-  { id: 4, name: "Sanam Decor", location: "P.E.C.H.S, Karachi", starting: "PKR 400K+", rating: "4.6", image: decor1, events: ["Wedding", "Stage Decor"] },
-  { id: 5, name: "Karachi Krafts", location: "DHA Scheme 1, Karachi", starting: "PKR 250K+", rating: "4.5", image: decor3, events: ["Rustic", "Valima"] },
-  { id: 6, name: "The Wedding Co", location: "Zamzama, Karachi", starting: "PKR 1M+", rating: "4.9", image: decor2, events: ["Luxury", "Wedding"] },
-  { id: 7, name: "Mygul Art Decor", location: "North Nazimabad, Karachi", starting: "PKR 350K+", rating: "4.4", image: decor1, events: ["Wedding", "Reception"] },
-  { id: 8, name: "Petals & Pearls", location: "Defence, Karachi", starting: "PKR 750K+", rating: "4.8", image: decor5, events: ["Floral", "Luxury"] },
-  { id: 9, name: "Urban Events", location: "Bahria Town, Karachi", starting: "PKR 500K+", rating: "4.6", image: decor3, events: ["Modern"] },
-  { id: 10, name: "Zeenat Events", location: "FB Area, Karachi", starting: "PKR 150K+", rating: "4.3", image: decor6, events: ["Traditional"] },
-  { id: 11, name: "Elite Creations", location: "Karachi, Karachi", starting: "PKR 2M+", rating: "5.0", image: decor2, events: ["Grand Wedding"] },
-  { id: 12, name: "Desi Vibe Decor", location: "Garden West, Karachi", starting: "PKR 100K+", rating: "4.2", image: decor1, events: ["Floral", "Mehndi"] },
-  { id: 13, name: "Royal Touch Decor", location: "Clifton, Karachi", starting: "PKR 600K+", rating: "4.7", image: decor4, events: ["Wedding", "Luxury"] },
-  { id: 14, name: "Dreamscape Events", location: "Gulshan-e-Iqbal, Karachi", starting: "PKR 450K+", rating: "4.6", image: decor3, events: ["Reception", "Valima"] },
-  { id: 15, name: "Elegant Affairs", location: "DHA Phase 8, Karachi", starting: "PKR 850K+", rating: "4.9", image: decor1, events: ["Luxury", "Wedding"] },
-];
 
 const ITEMS_PER_PAGE = 25;
 
@@ -82,15 +63,27 @@ const DecorPage = () => {
       <div className="container-xl py-4">
 
         {/* ── Recommended Section ── */}
-        <div className="my-4">
-          <div className="row g-3">
-            {decor.recommended.slice(0,3).map((decorator) => (
-              <div className="col-12 col-md-6 col-lg-4" key={decorator.id}>
-                <CateringCard caterer={decorator} recommended={true} eventlabel={true} type="decor" />
-              </div>
-            ))}
-          </div>
-        </div>
+<div className="my-4">
+  {decor.recommended.length === 0 && (
+    <p className="text-center">
+      No recommendations yet. Fill in or adjust your{" "}
+      <button
+        className="btn btn-link p-0 text-dark align-baseline"
+        onClick={() => navigate('/setup-profile')}
+      >
+        wedding profile
+      </button>.
+    </p>
+  )}
+
+  <div className="row g-3">
+    {decor.recommended.map((decorator) => (
+      <div className="col-12 col-md-6 col-lg-4" key={decorator.id}>
+        <CateringCard caterer={decorator} recommended={true} eventlabel={true} type="decor" />
+      </div>
+    ))}
+  </div>
+</div>
 
         {/* ── Divider ── */}
         <div className="d-flex align-items-center justify-content-center my-5">

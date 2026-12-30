@@ -25,7 +25,14 @@ router.post(
 );
 
 // public routes — no auth needed, unchanged
-router.get('/:category', getVendors);
+const optionalToken = (req, res, next) => {
+  if (req.headers.authorization) {
+    return verifyToken(req, res, next); // logged in: check the token
+  }
+  next(); // not logged in: still show venues
+};
+
+router.get('/:category', optionalToken, getVendors);
 router.get('/:category/:id', getVendorProfile);
 
 export default router;

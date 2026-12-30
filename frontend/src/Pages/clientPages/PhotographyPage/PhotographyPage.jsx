@@ -7,161 +7,7 @@ import venueDivider from '../../../assets/venue-divider.png'
 import { useNavigate } from 'react-router-dom';
 import { getPhotography } from '../../../api/VendorsApi.jsx';
 
-const recommendedPhotographers = [
-    {
-        id: 1,
-        name: "Lumina Heritage Studio",
-        location: "Clifton, Karachi",
-        price: "PKR 150,000",
-        starting: "PKR 150,000",
-        rating: "4.9",
-        image: photograph1,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 2,
-        name: "Saffron Frames",
-        location: "DHA Phase 6, Karachi",
-        price: "PKR 125,000",
-        starting: "PKR 125,000",
-        rating: "4.8",
-        image: photograph2,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 3,
-        name: "Velvet Shadows",
-        location: "Gulshan, Karachi",
-        price: "PKR 180,000",
-        starting: "PKR 180,000",
-        rating: "4.9",
-        image: photograph3,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-];
 
-const allPhotographers = [
-    {
-        id: 4,
-        name: "Cinematic Souls",
-        location: "North Nazimabad, Karachi",
-        price: "PKR 110,000",
-        starting: "PKR 110,000",
-        rating: "4.7",
-        image: photograph1,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 5,
-        name: "Eternal Moments",
-        location: "Bahria Town, Karachi",
-        price: "PKR 140,000",
-        starting: "PKR 140,000",
-        rating: "4.6",
-        image: photograph3,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 6,
-        name: "Golden Hour Films",
-        location: "DHA Phase 5, Karachi",
-        price: "PKR 165,000",
-        starting: "PKR 165,000",
-        rating: "4.5",
-        image: photograph2,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 7,
-        name: "Traditional Lens",
-        location: "Clifton, Karachi",
-        price: "PKR 95,000",
-        starting: "PKR 95,000",
-        rating: "4.9",
-        image: photograph1,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 8,
-        name: "Royal Frames",
-        location: "PECHS, Karachi",
-        price: "PKR 200,000",
-        starting: "PKR 200,000",
-        rating: "4.8",
-        image: photograph2,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 9,
-        name: "Modern Nikah",
-        location: "Garden, Karachi",
-        price: "PKR 130,000",
-        starting: "PKR 130,000",
-        rating: "4.8",
-        image: photograph3,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 10,
-        name: "Vibrant Vibes",
-        location: "DHA, Karachi",
-        price: "PKR 115,000",
-        starting: "PKR 115,000",
-        rating: "4.7",
-        image: photograph2,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 11,
-        name: "The Wedding Story",
-        location: "Malir, Karachi",
-        price: "PKR 175,000",
-        starting: "PKR 175,000",
-        rating: "4.9",
-        image: photograph3,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 12,
-        name: "Karachi Shoots",
-        location: "Surjani, Karachi",
-        price: "PKR 85,000",
-        starting: "PKR 85,000",
-        rating: "4.5",
-        image: photograph1,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 13,
-        name: "Dream Capture Studio",
-        location: "Gulistan-e-Johar",
-        price: "PKR 120,000",
-        starting: "PKR 120,000",
-        rating: "4.6",
-        image: photograph3,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 14,
-        name: "Signature Clicks",
-        location: "Nazimabad",
-        price: "PKR 145,000",
-        starting: "PKR 145,000",
-        rating: "4.7",
-        image: photograph1,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-    {
-        id: 15,
-        name: "Timeless Memories",
-        location: "Shahrah-e-Faisal",
-        price: "PKR 190,000",
-        starting: "PKR 190,000",
-        rating: "4.8",
-        image: photograph2,
-        events: ["Wedding", "Engagement", "Pre-Wedding"]
-    },
-];
 
 const ITEMS_PER_PAGE = 25;
 
@@ -214,17 +60,27 @@ const PhotographyPage = () => {
             <div className="container-xl py-4">
 
                 {/* ── Recommended Section ── */}
-                <div className="my-4">
+<div className="my-4">
+    {photographers.recommended.length === 0 && (
+        <p className="text-center">
+            No recommendations yet. Fill in or adjust your{" "}
+            <button
+                className="btn btn-link p-0 text-dark align-baseline"
+                onClick={() => navigate('/setup-profile')}
+            >
+                wedding profile
+            </button>.
+        </p>
+    )}
 
-
-                    <div className="row g-3">
-                        {photographers.recommended.slice(0,3).map((photographer) => (
-                            <div className="col-12 col-md-6 col-lg-4" key={photographer.id}>
-                                <CateringCard caterer={photographer} recommended={true} eventlabel={true} type="photography" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
+    <div className="row g-3">
+        {photographers.recommended.map((photographer) => (
+            <div className="col-12 col-md-6 col-lg-4" key={photographer.id}>
+                <CateringCard caterer={photographer} recommended={true} eventlabel={true} type="photography" />
+            </div>
+        ))}
+    </div>
+</div>
 
                 {/* ── Divider ── */}
                 <div className="d-flex align-items-center justify-content-center my-5">

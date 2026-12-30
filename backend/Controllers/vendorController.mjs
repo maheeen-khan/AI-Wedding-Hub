@@ -31,6 +31,8 @@ import {
   getFullProfile,
 } from '../Models/vendor.model.mjs';
 
+import { recommendVendors } from './RecommedController.mjs';
+
 // GET all vendors by category
 // GET /api/vendors/:category
 export const getVendors = async (req, res) => {
@@ -41,7 +43,10 @@ export const getVendors = async (req, res) => {
     const vendors = await getVendorsByCategory(category);
 
     // Get recommended vendors
-    const recommended = await getRecommendedVendors(category);
+    
+const recommended = req.user
+  ? await recommendVendors(category, vendors, req.user.id)
+  : [];
 
     // Add main image to each vendor
     const addMainImage = async (vendor) => {
@@ -249,3 +254,4 @@ export async function registerBusiness(req, res) {
     res.status(500).json({ message: "Failed to save business profile" });
   }
 }
+
