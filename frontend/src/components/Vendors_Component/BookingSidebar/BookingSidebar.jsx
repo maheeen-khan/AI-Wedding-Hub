@@ -118,16 +118,29 @@ useEffect(() => {
 
  
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (submitting) return;          // stops double bookings from repeated clicks
-    setSubmitting(true);
-    try {
-      await onBookNow?.(values);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (submitting) return;
+
+  setSubmitting(true);
+
+  try {
+    await onBookNow?.({
+      eventType: values.eventType,
+      eventDate: values.eventDate,
+      guestCount: Number(values.guestCount),
+      notes: values.notes,
+    });
+  } catch (error) {
+    console.error("Booking submission failed:", error);
+    alert(error.message || "Failed to submit booking.");
+  } finally {
+    setSubmitting(false);
+  }
+};
+
 
   return (
     <aside className="vp-booking">
@@ -144,13 +157,21 @@ useEffect(() => {
       {/* Booking Form */}
       <form onSubmit={handleSubmit} className="vp-booking__form">
         {/* Event Type */}
-        <div className="vp-booking__field">
+        
+
+{/* Event Type */}
+<div className="vp-booking__field">
   <label>Event Type</label>
 
   <div className="vp-booking__select-wrap">
     <select
       value={values.eventType}
-      onChange={(e) => setValue("eventType", e.target.value)}
+      onChange={(e) =>
+        setValues((prev) => ({
+          ...prev,
+          eventType: e.target.value,
+        }))
+      }
       required
     >
       <option value="">Select event type</option>
@@ -164,46 +185,69 @@ useEffect(() => {
   </div>
 </div>
 
-        {/* Event Date */}
-        <div className="vp-booking__field">
-          <label>Event Date</label>
-          <div className="vp-booking__input-icon-wrap">
-            <Calendar size={15} className="vp-booking__input-icon" />
-            <input
-              type="date"
-              value={values.eventDate}
-              onChange={(e) => setValue("eventDate", e.target.value)}
-              required
-            />
-          </div>
-        </div>
+{/* Event Date */}
+<div className="vp-booking__field">
+  <label>Event Date</label>
 
-        {/* Number of Guests */}
-        <div className="vp-booking__field">
-          <label>Number of Guests</label>
-          <div className="vp-booking__input-icon-wrap">
-            <Users2 size={15} className="vp-booking__input-icon" />
-            <input
-              type="number"
-              min="1"
-              placeholder="Enter number of guests"
-              value={values.guestCount}
-              onChange={(e) => setValue("guestCount", e.target.value)}
-              required
-            />
-          </div>
-        </div>
+  <div className="vp-booking__input-icon-wrap">
+    <Calendar size={15} className="vp-booking__input-icon" />
 
-        {/* Additional Notes */}
-        <div className="vp-booking__field">
-          <label>Additional Notes</label>
-          <textarea
-            rows={3}
-            placeholder="Tell us anything else..."
-            value={values.notes}
-            onChange={(e) => setValue("notes", e.target.value)}
-          />
-        </div>
+    <input
+      type="date"
+      value={values.eventDate}
+      onChange={(e) =>
+        setValues((prev) => ({
+          ...prev,
+          eventDate: e.target.value,
+        }))
+      }
+      required
+    />
+  </div>
+</div>
+
+{/* Number of Guests */}
+<div className="vp-booking__field">
+  <label>Number of Guests</label>
+
+  <div className="vp-booking__input-icon-wrap">
+    <Users2 size={15} className="vp-booking__input-icon" />
+
+    <input
+      type="number"
+      min="1"
+      placeholder="Enter number of guests"
+      value={values.guestCount}
+      onChange={(e) =>
+        setValues((prev) => ({
+          ...prev,
+          guestCount: e.target.value,
+        }))
+      }
+      required
+    />
+  </div>
+</div>
+
+{/* Additional Notes */}
+<div className="vp-booking__field">
+  <label>Additional Notes</label>
+
+  <textarea
+    rows={3}
+    placeholder="Tell us anything else..."
+    value={values.notes}
+    onChange={(e) =>
+      setValues((prev) => ({
+        ...prev,
+        notes: e.target.value,
+      }))
+    }
+  />
+</div>
+
+
+
 
         {/* Book Now */}
         <button
