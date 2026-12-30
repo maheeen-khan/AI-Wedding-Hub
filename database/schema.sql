@@ -28,6 +28,8 @@ CREATE TABLE wedding_profiles (
     REFERENCES users(id) ON DELETE CASCADE
 );
 
+ALTER TABLE wedding_profiles ADD COLUMN services TEXT;
+
 -- 3. WEDDING EVENTS (Mehndi, Dholki, Barat, Valima)
 CREATE TABLE wedding_events (
   id INT AUTO_INCREMENT PRIMARY KEY,
