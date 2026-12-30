@@ -9,162 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { getVenues } from '../../../api/VendorsApi.jsx';
 import './VenuePage.css';
 
-const recommendedVenues = [
-  {
-    id: 1,
-    name: "The Grand Regency",
-    location: "1 DHA Phase II",
-    capacity: "500-1000",
-    price: "PKR 3,500/head",
-    starting: "PKR 3,500/head",
-    rating: "4.5",
-    image: banquet1,
-  },
-  {
-    id: 2,
-    name: "Royal Marquee",
-    location: "2 Gulshan-e-Iqbal",
-    capacity: "300-600",
-    price: "PKR 2,800/head",
-    starting: "PKR 2,800/head",
-    rating: "4.7",
-    image: banquet2,
-  },
-  {
-    id: 3,
-    name: "Pearl Continental Ballroom",
-    location: "Club Road",
-    capacity: "400-800",
-    price: "PKR 4,500/head",
-    starting: "PKR 4,500/head",
-    rating: "4.8",
-    image: banquet3,
-  },
-];
 
-const allVenues = [
-  {
-    id: 4,
-    name: "Seaside Gardens",
-    location: "Clifton",
-    capacity: "300-600",
-    price: "PKR 2,000",
-    starting: "PKR 2,000",
-    rating: "4.5",
-    image: banquet4,
-  },
-  {
-    id: 5,
-    name: "Dynasty Banquet",
-    location: "Gulistan-e-Johar",
-    capacity: "600-300",
-    price: "PKR 1,500",
-    starting: "PKR 1,500",
-    rating: "4.4",
-    image: banquet1,
-  },
-  {
-    id: 6,
-    name: "Palazzo Event Center",
-    location: "Shahrae Faisal",
-    capacity: "400-1000",
-    price: "PKR 3,000",
-    starting: "PKR 1,000",
-    rating: "4.9",
-    image: banquet2,
-  },
-  {
-    id: 7,
-    name: "Floral Oasis",
-    location: "Clifton",
-    capacity: "200-500",
-    price: "PKR 2,500",
-    starting: "PKR 2,500",
-    rating: "4.4",
-    image: banquet3,
-  },
-  {
-    id: 8,
-    name: "Crystal Hall",
-    location: "Nazimabad",
-    capacity: "300-700",
-    price: "PKR 2,300",
-    starting: "PKR 2,300",
-    rating: "4.2",
-    image: banquet4,
-  },
-  {
-    id: 9,
-    name: "Regal Palms",
-    location: "Tariq Road",
-    capacity: "400-900",
-    price: "PKR 3,000",
-    starting: "PKR 3,000",
-    rating: "4.7",
-    image: banquet1,
-  },
-  {
-    id: 10,
-    name: "Golden Jubilee",
-    location: "Soldier Cantt",
-    capacity: "500-1000",
-    price: "PKR 3,800",
-    starting: "PKR 3,800",
-    rating: "4.3",
-    image: banquet4,
-  },
-  {
-    id: 11,
-    name: "Metropolitan Marquee",
-    location: "North Nazimabad",
-    capacity: "300-1000",
-    price: "PKR 2,700",
-    starting: "PKR 2,700",
-    rating: "4.5",
-    image: banquet1,
-  },
-  {
-    id: 12,
-    name: "Infinity Lawn",
-    location: "Bahria Town",
-    capacity: "400-800",
-    price: "PKR 3,100",
-    starting: "PKR 3,100",
-    rating: "4.8",
-    image: banquet2,
-  },
-
-  {
-    id: 13,
-    name: "Infinity Lawn",
-    location: "Bahria Town",
-    capacity: "400-800",
-    price: "PKR 3,100",
-    starting: "PKR 3,100",
-    rating: "4.8",
-    image: banquet1,
-  },
-  {
-    id: 14,
-    name: "Metropolitan Marquee",
-    location: "North Nazimabad",
-    capacity: "300-1000",
-    price: "PKR 2,700",
-    starting: "PKR 2,700",
-    rating: "4.5",
-    image: banquet3,
-  },
-  {
-    id: 15,
-    name: "Metropolitan Marquee",
-    location: "North Nazimabad",
-    capacity: "300-1000",
-    price: "PKR 2,700",
-    starting: "PKR 2,700",
-    rating: "4.5",
-    image: banquet2,
-  },
-];
 
 const ITEMS_PER_PAGE = 25;
 
@@ -221,6 +66,13 @@ const VenuePage = () => {
 
 
         <div className="container-xl pt-0 pb-3">
+          {venues.recommended.length === 0 && (
+             <p className="text-center">No recommendations yet. Fill in or adjust your{" "}
+    <button className="btn btn-link p-0" onClick={() => navigate('/setup-profile')}>
+      wedding profile
+    </button>.
+  </p>
+)}
 
           {/* ── Recommended Section ── */}
           <div className="my-5">

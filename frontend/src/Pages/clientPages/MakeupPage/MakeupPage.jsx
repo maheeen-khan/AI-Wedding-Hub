@@ -196,19 +196,29 @@ const MakeupPage = () => {
     <>
       <div className="container-xl py-4">
 
+        
         {/* ── Recommended Section ── */}
-        <div className="my-4">
+<div className="my-4">
+  {makeup.recommended.length === 0 && (
+    <p className="text-center">
+      No recommendations yet. Fill in or adjust your{" "}
+      <button
+        className="btn btn-link p-0 text-dark align-baseline"
+        onClick={() => navigate('/setup-profile')}
+      >
+        wedding profile
+      </button>.
+    </p>
+  )}
 
-
-          <div className="row g-3">
-            {makeup.recommended.slice(0, 3).map((decorator) => (
-              <div className="col-12 col-md-6 col-lg-4" key={decorator.id}>
-                <CateringCard caterer={decorator} recommended={true} eventlabel={false} type="makeup" />
-
-              </div>
-            ))}
-          </div>
-        </div>
+  <div className="row g-3">
+    {makeup.recommended.map((artist) => (
+      <div className="col-12 col-md-6 col-lg-4" key={artist.id}>
+        <CateringCard caterer={artist} recommended={true} eventlabel={false} type="makeup" />
+      </div>
+    ))}
+  </div>
+</div>
 
         {/* ── Divider ── */}
         <div className="d-flex align-items-center justify-content-center my-5">

@@ -1,0 +1,49 @@
+import { getVenueDetails } from '../Models/vendor.model.mjs';
+import { findProfileByUserId } from '../Models/profile.model.mjs';
+import { getEventsByProfileId } from '../Models/event.model.mjs';
+
+// share = part of the total budget; change these as you like
+const RULES = {
+  venue:        { share: 0.40, perHead: true },
+  catering:     { share: 0.30, perHead: true },
+  photography:  { share: 0.10, perHead: false },
+  decor:        { share: 0.10, perHead: false },
+  makeup:       { share: 0.05, perHead: false },
+  'car-rental': { share: 0.05, perHead: false },
+};
+
+export const recommendVendors = async (category, vendors, userId) => {
+  const rule = RULES[category];
+  const profile = await findProfileByUserId(userId);
+  if (!rule || !profile) return [];
+
+  const events = await getEventsByProfileId(profile.id);
+  let limit = (profile.total_budget * rule.share) / (events.length || 1);
+  if (rule.perHead) limit /= profile.guest_count;
+
+  const areas = (profile.area || '').toLowerCase()
+    .split(',').map((a) => a.trim()).filter(Boolean);
+
+  const matches = await Promise.all(vendors.map(async (vendor) => {
+    const location = (vendor.location || '').toLowerCase();
+    if (areas.length && !areas.some((a) => location.includes(a))) return null;
+
+    const price = Number(vendor.price_min);
+    if (price && price > limit * 1.2) return null;
+
+    if (category === 'venue') {
+      const details = (await getVenueDetails(vendor.id)) || {};
+      const capacity = Number(details.capacity_max);
+      if (capacity && capacity < profile.guest_count) return null;
+    }
+
+    const withinBudget = price && price <= limit ? 1 : 0;
+    return { vendor, withinBudget, rating: Number(vendor.rating || 0) };
+  }));
+
+  return matches
+    .filter(Boolean)
+    .sort((a, b) => b.withinBudget - a.withinBudget || b.rating - a.rating)
+    .slice(0, 3)
+    .map((m) => m.vendor);
+};

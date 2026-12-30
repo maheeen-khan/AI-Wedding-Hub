@@ -2,6 +2,7 @@ import React from 'react'
 import Navbar from '../clientComponents/Navbar'
 import Services1 from '../clientComponents/Services1'
 import PopularDeals1 from '../clientComponents/PopularDeals1'
+import SetupProfilePage from '../SetupProfilePage/SetupProfilePage.jsx'
 import "./LandingPage.css"
 import Footer from '../clientComponents/Footer.jsx'
 import { useNavigate } from 'react-router-dom';

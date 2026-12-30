@@ -193,17 +193,27 @@ const CateringPage = () => {
       <div className="container-xl py-4">
  
         {/* ── Recommended Section ── */}
-        <div className="my-2">
-          
-         
-          <div className="row g-3">
-            {caterings.recommended.slice(0,3).map((caterer) => (
-              <div className="col-12 col-md-6 col-lg-4" key={caterer.id}>
-                <CateringCard caterer={caterer} recommended={true} />
-              </div>
-            ))}
-          </div>
-        </div>
+<div className="my-2">
+  {caterings.recommended.length === 0 && (
+    <p className="text-center">
+      No recommendations yet. Fill in or adjust your{" "}
+      <button
+        className="btn btn-link p-0 text-dark align-baseline"
+        onClick={() => navigate('/setup-profile')}
+      >
+        wedding profile
+      </button>.
+    </p>
+  )}
+
+  <div className="row g-3">
+    {caterings.recommended.map((caterer) => (
+      <div className="col-12 col-md-6 col-lg-4" key={caterer.id}>
+        <CateringCard caterer={caterer} recommended={true} />
+      </div>
+    ))}
+  </div>
+</div>
  
         {/* ── Divider ── */}
         <div className="d-flex align-items-center justify-content-center my-5">
