@@ -13,7 +13,7 @@ import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/Re
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
 import { VenueDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
 import useBookNow from "../../hooks/useBookNow";
-import ReviewForm from "../../components/Vendors_Component/ReviewSection/ReviewForm.jsx";
+import ReviewForm from "../../components/Vendors_Component/ReviewsSection/ReviewForm.jsx";
 import "./tokens.css";
 import "./PageLayout.css";
 
@@ -133,8 +133,9 @@ useEffect(() => {
 
         <div className="vp-page__full-width">
           <PricingSection pricing={pricing} />
-          <ReviewsSection reviews={reviews} />
-          <ReviewForm vendorId={id} onAdded={() => setReviewVersion((v) => v + 1)} />
+         <ReviewsSection reviews={reviewRows}>
+        <ReviewForm vendorId={id} onAdded={() => setReviewVersion((v) => v + 1)} />
+        </ReviewsSection>
           <FAQSection faqs={vendor.faqs} />
         </div>
       </main>

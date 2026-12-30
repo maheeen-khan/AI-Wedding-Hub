@@ -226,7 +226,7 @@ INVITATIONS: the app has an Invitations page, reachable from "Invitations" in th
 export const getChats = async (req, res) => {
   try {
     const userId = getUserId(req);
-    console.log("getChats userId:", getUserId(req), "user object:", req.user);
+    
     if (!userId) return res.json([]);
 
     const [rows] = await db.query(
