@@ -10,45 +10,56 @@ import BookingSidebar from "../../components/Vendors_Component/BookingSidebar/Bo
 import AmenitiesSection from "../../components/Vendors_Component/AmenitiesSection/AmenitiesSection";
 import ReviewsSection from "../../components/Vendors_Component/ReviewsSection/ReviewsSection";
 import FAQSection from "../../components/Vendors_Component/FAQSection/FAQSection";
+// Check this path matches where your FleetListing component lives
+import FleetListing from "../../components/Vendors_Component/FleetListing/FleetListing";
 import "./tokens.css";
 import "./PageLayout.css";
-import { CarRentalDetailPage } from '../../api/VendorDetailPages/VendorDetailPage.jsx';
+import { CarRentalDetailPage } from "../../api/VendorDetailPages/VendorDetailPage.jsx";
 
 const API = "http://localhost:5000/api";
 
 /** Route: /Vendor_Profile_Page/car-rental/:id */
 export default function CarRentalPage() {
   const { id } = useParams();
-  const [carRentalDetails, setCarRentalDetails] = useState(null);
+  const navigate = useNavigate();
+  const [vendor, setVendor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchCarRentalDetails = async () => {
+      setLoading(true);
+      setError(null);
+      setVendor(null);
+
       try {
         const details = await CarRentalDetailPage(id);
-        console.log("API response:", details);
-        console.log("API data:", details.data);
-        console.log("API images:", details.data?.images);
-        setCarRentalDetails(details.data);
-      } catch (error) {
-        console.error("Error fetching car rental details:", error);
+        if (!ignore) setVendor(details.data);
+      } catch (err) {
+        console.error("Error fetching car rental details:", err);
+        if (!ignore) setError(err);
+      } finally {
+        if (!ignore) setLoading(false);
       }
     };
 
     fetchCarRentalDetails();
-  }, [id]);
 
-  if (!carRentalDetails) {
-    return <p>Loading...</p>;
-  }
-  const vendor = carRentalDetails;
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
 
   if (loading) return <div className="vp-loading">Loading...</div>;
   if (error || !vendor) return <Navigate to="/" replace />;
 
-  const details = vendor.categoryDetails || {};
   const images = (vendor.images || []).map((img) => img.image_url);
 
-  
+  // TODO: fill this using the card format InfoCardsGrid expects
+  const infoCards = [];
+
   const booking = {
     priceLabel: "Starting from",
     priceValue: vendor.price_label,
@@ -84,18 +95,21 @@ export default function CarRentalPage() {
       return;
     }
 
-    // couple_name is NOT sent from here by default.
-    // The backend looks up the logged-in user's name in MySQL using the token.
-    // If your form has a "coupleName" input, it is sent as an optional override.
+    // The backend looks up the logged-in user's name using the token.
+    // A "coupleName" form input is sent only as an optional override.
     const bookingData = {
       vendor_id: vendor.id,
       couple_name: form.coupleName || undefined,
       event_type: form.eventType || "",
       event_date: form.eventDate,
       guests: form.guestCount ? Number(form.guestCount) : null,
-      note: form.notes || "",
+      note: [
+        form.pickupLocation && `Pickup: ${form.pickupLocation}`,
+        form.notes,
+      ]
+        .filter(Boolean)
+        .join("\n"),
     };
-    console.log("bookingData:", bookingData);
 
     try {
       const res = await fetch(`${API}/bookings`, {
@@ -107,7 +121,6 @@ export default function CarRentalPage() {
         body: JSON.stringify(bookingData),
       });
       const data = await res.json();
-      console.log("booking response:", data);
 
       if (res.status === 401 || res.status === 403) {
         localStorage.removeItem("token");
@@ -129,7 +142,7 @@ export default function CarRentalPage() {
       <Navbar breadcrumbLabel="Car Rental" breadcrumbHref="/car-rental" />
 
       <main className="vp-page__main">
-        <ImageGallery images={vendor.images?.map(img => img.image_url) || []} vendorName={vendor.name} />
+        <ImageGallery images={images} vendorName={vendor.name} />
 
         <div className="vp-page__columns">
           <div className="vp-page__main-col">
@@ -141,12 +154,10 @@ export default function CarRentalPage() {
               reviewCount={vendor.review_count}
             />
             {infoCards.length > 0 && <InfoCardsGrid cards={infoCards} />}
-            
+
             <AboutSection vendorName={vendor.name} about={vendor.about} />
 
-            <AmenitiesSection amenities={vendor.amenities} />
-            
-            <FleetListing cars={vendor.fleet} />
+            <FleetListing cars={vendor.fleet || []} />
           </div>
 
           <div className="vp-page__side-col">
@@ -166,7 +177,7 @@ export default function CarRentalPage() {
             <AmenitiesSection title="What's Included" amenities={vendor.amenities} />
           )}
           <ReviewsSection title="What Couples Say" reviews={reviews} />
-          <FAQSection faqs={vendor.faqs} />
+          <FAQSection faqs={vendor.faqs || []} />
         </div>
       </main>
 

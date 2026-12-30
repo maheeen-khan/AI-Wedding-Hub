@@ -43,15 +43,47 @@ export default function SetupProfilePage() {
     );
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const payload = { ...form, events: selectedEvents };
-    console.log("Wedding setup submitted:", payload);
-    // TODO: wire up to backend / routing to dashboard
-    setTimeout(()=>{
-        navigate('/venue')
-    },2000);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const budget = Number(form.budget.replace(/,/g, ""));
+  if (!form.brideName || !form.groomName || !form.date || !budget || !form.guestCount) {
+    return alert("Please fill in the names, date, budget and guest count.");
+  }
+
+  const payload = {
+    bride_name: form.brideName,
+    groom_name: form.groomName,
+    wedding_date: form.date,
+    city: form.city,
+    area: form.area,
+    total_budget: budget,
+    guest_count: Number(form.guestCount),
   };
+
+  const send = (method) =>
+    fetch("http://localhost:5000/api/profile", {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+
+  try {
+    let res = await send("POST");
+    if (res.status === 409) res = await send("PUT"); // profile already exists
+
+    const data = await res.json();
+    if (!res.ok) return alert(data.message);
+
+    navigate("/venue");
+  } catch {
+    alert("Could not connect to the server.");
+  }
+};
 
   return (
     <div className="ww-setup-page">
