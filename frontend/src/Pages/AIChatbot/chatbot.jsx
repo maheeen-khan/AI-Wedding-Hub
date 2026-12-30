@@ -7,13 +7,13 @@ import { API } from "../../api/ChatbotApi";
 import "./chatbot.css";
 
 
-
-
-const GREETING = {
+const createGreeting = (brideName, groomName) => ({
   role: "assistant",
   content:
-    "Assalam o Alaikum! I am Zoya, your personal wedding assistant. How can I help you plan your dream wedding today?",
-};
+    brideName && groomName
+      ? `Assalam o Alaikum ${brideName} & ${groomName}! Welcome to WeddingWala. How can I help you plan your dream wedding?`
+      : "Assalam o Alaikum! Welcome to WeddingWala. How can I help you plan your dream wedding?",
+});
 
 const quickActions = [
   "Suggest vendors",
@@ -38,10 +38,17 @@ export default function Chatbot() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [chatId, setChatId] = useState(() => crypto.randomUUID());
-  const [messages, setMessages] = useState([GREETING]);
+  const [messages, setMessages] = useState([
+  createGreeting("", ""),
+]);
   const [chats, setChats] = useState([]);
   const messagesRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const [couple, setCouple] = useState({
+  bride_name: "",
+  groom_name: "",
+});
   
   // load sidebar chats
  const loadChats = async () => {
@@ -61,6 +68,51 @@ export default function Chatbot() {
     loadChats();
   }, []);
 
+  useEffect(() => {
+  const fetchCoupleProfile = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    try {
+      const res = await fetch("http://localhost:5000/api/profile", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to load wedding profile");
+      }
+
+      const profile = data.profile;
+
+      const brideName = profile?.bride_name || "";
+      const groomName = profile?.groom_name || "";
+
+      setCouple({
+        bride_name: brideName,
+        groom_name: groomName,
+      });
+
+      // Update initial chatbot greeting with actual couple names
+      setMessages((prev) => {
+        if (prev.length === 1 && prev[0].role === "assistant") {
+          return [createGreeting(brideName, groomName)];
+        }
+
+        return prev;
+      });
+    } catch (error) {
+      console.error("Couple profile fetch error:", error);
+    }
+  };
+
+  fetchCoupleProfile();
+}, []);
+
   // scroll only the chat box (not the whole page) to the newest message
   useEffect(() => {
     const el = messagesRef.current;
@@ -69,7 +121,9 @@ export default function Chatbot() {
 
   const handleNewChat = () => {
   setChatId(crypto.randomUUID());
-  setMessages([GREETING]);
+  setMessages([
+  createGreeting(couple.bride_name, couple.groom_name),
+]);
   setMessage("");
   setSidebarOpen(false);
 };
@@ -80,7 +134,9 @@ const openChat = async (id) => {
     const res = await fetch(`${API}/chats/${id}`, { headers: authHeaders(), credentials: "include" });
     const rows = await res.json();
     setChatId(id);
-    setMessages([GREETING,...rows.map((r) => ({role: r.role,content: r.content,vendors: r.vendors || [],links: r.role === "assistant" && /invitations/i.test(r.content)? [{ label: "Open Invitations", to: "/Invitations" }]: [],})),]);
+    setMessages([
+  createGreeting(couple.bride_name, couple.groom_name),
+  ...rows.map((r) => ({role: r.role,content: r.content,vendors: r.vendors || [],links: r.role === "assistant" && /invitations/i.test(r.content)? [{ label: "Open Invitations", to: "/Invitations" }]: [],})),]);
     setSidebarOpen(false);
   } catch {
     /* ignore */
@@ -101,10 +157,18 @@ const openChat = async (id) => {
         headers: authHeaders(),
         credentials: "include",
         body: JSON.stringify({
-          chat_id: chatId,
-          // send only role + content (vendors are UI-only)
-          messages: next.map(({ role, content }) => ({ role, content })),
-        }),
+  chat_id: chatId,
+
+  couple: {
+    bride_name: couple.bride_name,
+    groom_name: couple.groom_name,
+  },
+
+  messages: next.map(({ role, content }) => ({
+    role,
+    content,
+  })),
+}),
       });
       const data = await res.json();
       setMessages([...next, { role: "assistant", content: data.reply, vendors: data.vendors || [], links: data.links || [] }]);
@@ -172,7 +236,7 @@ const openChat = async (id) => {
               </button>
                 <div className="zoya-bot-icon">✦</div>
                 <div>
-                  <p className="zoya-bot-name">Zoya - Your Wedding Assistant</p>
+                  <p className="zoya-bot-name">Your Wedding Assistant</p>
                   <p className="zoya-bot-status">Online &amp; ready to help</p>
                 </div>
               </div>
@@ -236,7 +300,7 @@ const openChat = async (id) => {
               {loading && (
                 <div className="zoya-message zoya-message-bot">
                   <div className="zoya-bot-icon small">✦</div>
-                  <p>Zoya is typing…</p>
+                  <p>Your Wedding Assistant is typing…</p>
                 </div>
               )}
 
@@ -253,7 +317,7 @@ const openChat = async (id) => {
               {/* <button className="zoya-icon-btn" aria-label="Attach">📎</button> */}
               <input
                 type="text"
-                placeholder="Ask Zoya anything about your wedding..."
+                placeholder="Ask anything about your wedding..."
                 value={message}
                 maxLength={1000}
                 onChange={(e) => setMessage(e.target.value)}

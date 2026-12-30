@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
     CheckCircleFill,
     ClipboardCheck,
@@ -41,6 +41,7 @@ const BookingConfirmation = () => {
     const [booking, setBooking] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const navigate = useNavigate();
 
     useEffect(() => {
         const token = localStorage.getItem("token"); // use the same key as login
@@ -64,10 +65,7 @@ const BookingConfirmation = () => {
                 <div className="container ww-header-inner">
                     <span className="ww-logo">WeddingHub</span>
                     <div className="ww-user">
-                        <div className="ww-user-text">
-                            <span className="ww-user-name">Zainab Ahmed</span>
-                            <span className="ww-user-tag">PREMIUM MEMBER</span>
-                        </div>
+                      
                         <div className="ww-avatar">
                             <i className="bi bi-person-fill"></i>
                         </div>
@@ -194,14 +192,10 @@ const BookingConfirmation = () => {
                 </div>
 
                 {/* Floating action button */}
-                <button
-                    type="button"
-                    className="ww-fab"
-                    aria-label="AI Assistant"
-                    title="Need Wedding Ideas? Ask AI"
-                >
-                    <i className="bi bi-stars"></i>
-                </button>
+                 
+      <button type="button" className="ww-fab" aria-label="AI Assistant" title='Need Wedding Ideas? Ask AI' onClick={() => navigate('/Chatbot')}>
+        <i className="bi bi-stars"></i>
+      </button>
             </div>
         </>
     );
