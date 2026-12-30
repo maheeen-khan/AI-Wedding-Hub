@@ -4,7 +4,7 @@ import car1 from '../../../assets/car1.png';
 import { useNavigate } from 'react-router-dom';
 import venueDivider from '../../../assets/venue-divider.png'
 import { getCarRental } from '../../../api/VendorsApi.jsx';
-
+import NoRecommendation from '../clientComponents/NoRecommendation.jsx';
 
 const ITEMS_PER_PAGE = 25;
 
@@ -58,16 +58,8 @@ const CarRentalPage = () => {
 {/* ── Recommended Section ── */}
 <div className="my-4">
   {carRental.recommended.length === 0 && (
-    <p className="text-center">
-      No recommendations yet. Fill in or adjust your{" "}
-      <button
-        className="btn btn-link p-0 text-dark align-baseline"
-        onClick={() => navigate('/setup-profile')}
-      >
-        wedding profile
-      </button>.
-    </p>
-  )}
+  <NoRecommendation reason={carRental.reason} area={carRental.area} />
+)}
 
   <div className="row g-3">
     {carRental.recommended.map((car) => (
