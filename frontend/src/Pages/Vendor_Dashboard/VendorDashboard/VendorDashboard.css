@@ -3,7 +3,7 @@
 
 .main {
   flex: 1;
-  margin-left: 260px; /* matches sidebar width */
+  margin-left: 0px; /* matches sidebar width */
   display: flex;
   flex-direction: column;
   min-width: 0; /* allow flex child to shrink below its content's natural width */
@@ -73,91 +73,6 @@
   font-size: 12px;
   padding: 16px 28px;
 }
-
-/* Shared styles for Messages, Payments and Reviews.
-   Uses the same maroon / gold palette as the rest of the dashboard. */
-
-.vp-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-/* status pills */
-.vp-badge {
-  display: inline-block;
-  padding: 3px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-.vp-badge.paid,
-.vp-badge.read { background: #e3f4ea; color: #22633f; }
-.vp-badge.pending,
-.vp-badge.unread { background: #fbf0d9; color: #8a6414; }
-.vp-badge.refunded,
-.vp-badge.failed { background: #f8e1e1; color: #9c2b2b; }
-
-/* money */
-.vp-amount { font-weight: 600; color: #6b0f1a; white-space: nowrap; }
-
-/* stars */
-.vp-stars { color: #d4a62a; letter-spacing: 2px; white-space: nowrap; }
-.vp-stars .off { color: #e6d9d4; }
-
-/* long text cells */
-.vp-text {
-  display: block;
-  max-width: 340px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vp-text.wrap { white-space: normal; }
-
-/* row buttons */
-.vp-btn {
-  border: 1px solid #6b0f1a;
-  background: transparent;
-  color: #6b0f1a;
-  padding: 5px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-}
-.vp-btn:hover { background: #6b0f1a; color: #fff; }
-
-/* reply panel on the Messages page */
-.vp-reply {
-  margin-top: 24px;
-  background: #fff;
-  border: 1px solid #efe3df;
-  border-radius: 16px;
-  padding: 20px 24px;
-}
-.vp-reply h3 { margin: 0 0 4px; color: #6b0f1a; }
-.vp-reply .vp-quote {
-  margin: 0 0 14px;
-  padding-left: 12px;
-  border-left: 3px solid #d4a62a;
-  color: #7a6660;
-}
-.vp-reply textarea {
-  width: 100%;
-  min-height: 90px;
-  padding: 10px 12px;
-  border: 1px solid #e2d3cd;
-  border-radius: 10px;
-  font: inherit;
-  resize: vertical;
-  box-sizing: border-box;
-}
-.vp-reply textarea:focus { outline: 2px solid #d4a62a; outline-offset: 1px; }
-.vp-reply-actions { display: flex; gap: 10px; margin-top: 12px; }
-.vp-reply-actions .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
-
 
 /* Responsive */
 @media (max-width: 900px) {

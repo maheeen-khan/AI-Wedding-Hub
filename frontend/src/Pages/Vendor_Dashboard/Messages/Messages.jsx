@@ -297,9 +297,9 @@ export default function Messages() {
           </div>
         </div>
 
-        <footer className="footer">
+        {/* <footer className="footer">
           WeddingWiz — © 2024 WeddingWiz · Privacy Policy · Terms of Service · Support
-        </footer>
+        </footer> */}
       </main>
     </div>
   );

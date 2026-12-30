@@ -8,7 +8,7 @@ import banquet4 from '../../../assets/banquet4.png';
 import { useNavigate } from 'react-router-dom';
 import { getVenues } from '../../../api/VendorsApi.jsx';
 import './VenuePage.css';
-
+import NoRecommendation from '../clientComponents/NoRecommendation.jsx';
 
 
 const ITEMS_PER_PAGE = 25;
@@ -66,12 +66,8 @@ const VenuePage = () => {
 
 
         <div className="container-xl pt-0 pb-3">
-          {venues.recommended.length === 0 && (
-             <p className="text-center">No recommendations yet. Fill in or adjust your{" "}
-    <button className="btn btn-link p-0" onClick={() => navigate('/setup-profile')}>
-      wedding profile
-    </button>.
-  </p>
+         {venues.recommended.length === 0 && (
+  <NoRecommendation reason={venues.reason} area={venues.area} />
 )}
 
           {/* ── Recommended Section ── */}

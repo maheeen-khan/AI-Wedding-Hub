@@ -1,0 +1,10 @@
+.vp-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.vp-summary .stat-card {
+  width: auto;      /* override any width: 100% from Cards.css */
+  height: auto;
+}
